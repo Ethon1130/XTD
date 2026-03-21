@@ -1,0 +1,785 @@
+<template>
+  <div class="admin">
+    <!-- 导航栏 -->
+    <el-header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <el-button @click="goHome" text>
+            <el-icon><ArrowLeft /></el-icon>
+            返回首页
+          </el-button>
+        </div>
+        <h2>管理后台</h2>
+        <div class="user-info">
+          <el-avatar :size="32" icon="UserFilled" />
+          <span>管理员</span>
+        </div>
+      </div>
+    </el-header>
+
+    <div class="admin-layout">
+      <!-- 侧边栏 -->
+      <aside class="sidebar">
+        <el-menu 
+          :default-active="activeMenu" 
+          class="sidebar-menu"
+          @select="handleMenuSelect"
+        >
+          <el-menu-item index="dashboard">
+            <el-icon><Monitor /></el-icon>
+            <span>仪表板</span>
+          </el-menu-item>
+          <el-menu-item index="statistics">
+            <el-icon><TrendCharts /></el-icon>
+            <span>数据统计</span>
+          </el-menu-item>
+          <el-menu-item index="users">
+            <el-icon><User /></el-icon>
+            <span>用户管理</span>
+          </el-menu-item>
+          <el-menu-item index="system">
+            <el-icon><Setting /></el-icon>
+            <span>系统设置</span>
+          </el-menu-item>
+        </el-menu>
+      </aside>
+
+      <!-- 主内容区 -->
+      <main class="main-content">
+        <!-- 仪表板 -->
+        <div v-if="activeMenu === 'dashboard'" class="dashboard">
+          <!-- 欢迎信息 -->
+          <el-card class="welcome-card">
+            <div class="welcome-content">
+              <h1>欢迎回来, 管理员</h1>
+              <p>{{ serviceStatusText }}</p>
+            </div>
+            <div class="welcome-status">
+              <el-tag :type="modelLoaded ? 'success' : 'warning'" size="large">
+                <el-icon><CircleCheck /></el-icon>
+                {{ modelLoaded ? '正常' : '降级' }}
+              </el-tag>
+            </div>
+          </el-card>
+
+          <!-- 统计卡片 -->
+          <div class="stats-grid">
+            <el-card class="stat-card">
+              <div class="stat-content">
+                <div class="stat-icon success">
+                  <el-icon><CircleCheck /></el-icon>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-value">{{ dashboardData?.tasks?.completed || 156 }}</div>
+                  <div class="stat-label">已完成任务</div>
+                </div>
+              </div>
+            </el-card>
+
+            <el-card class="stat-card">
+              <div class="stat-content">
+                <div class="stat-number">12,450</div>
+                <div class="stat-label">总用户数</div>
+              </div>
+            </el-card>
+
+            <el-card class="stat-card">
+              <div class="stat-content">
+                <div class="stat-percentage">94.5%</div>
+                <div class="stat-label">系统可用性</div>
+              </div>
+            </el-card>
+
+            <el-card class="stat-card">
+              <div class="stat-content">
+                <div class="stat-info">
+                  <div class="stat-value">{{ modelLoaded ? '已加载' : '未加载' }}</div>
+                  <div class="stat-label">模型状态</div>
+                </div>
+              </div>
+            </el-card>
+          </div>
+
+          <!-- 城市数据 -->
+          <div class="city-data-section">
+            <h3>城市运行数据</h3>
+            <div class="city-grid">
+              <el-card v-for="city in cities" :key="city.name" class="city-card">
+                <div class="city-header">
+                  <h4>{{ city.name }}</h4>
+                  <el-tag :type="city.statusType">{{ city.status }}</el-tag>
+                </div>
+                <div class="city-metrics">
+                  <div class="metric">
+                    <span class="metric-label">可用性</span>
+                    <div class="metric-value">{{ city.availability }}%</div>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">任务量</span>
+                    <div class="metric-value">{{ city.tasks }}</div>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">交通流量</span>
+                    <div class="metric-value">{{ city.trafficVolume }}</div>
+                  </div>
+                </div>
+              </el-card>
+            </div>
+          </div>
+
+          <!-- 实时图表 -->
+          <el-card class="chart-card">
+            <template #header>
+              <div class="chart-header">
+                <h3>实时路况与SOTA效率追踪 (北京)</h3>
+                <el-button-group>
+                  <el-button size="small">今日</el-button>
+                  <el-button size="small">本周</el-button>
+                  <el-button size="small">本月</el-button>
+                </el-button-group>
+              </div>
+            </template>
+            <div class="chart-container">
+              <v-chart class="chart" :option="trafficChartOption" />
+            </div>
+          </el-card>
+        </div>
+
+        <!-- 数据统计 -->
+        <div v-if="activeMenu === 'statistics'" class="statistics">
+          <el-card class="chart-card">
+            <template #header>
+              <h3>交通趋势分析</h3>
+            </template>
+            <div class="chart-container">
+              <v-chart class="chart" :option="trendChartOption" />
+            </div>
+          </el-card>
+
+          <div class="stats-row">
+            <el-card class="stats-card">
+              <template #header>
+                <h3>路径效率统计</h3>
+              </template>
+              <div class="efficiency-stats">
+                <div class="efficiency-item">
+                  <span class="label">平均时间</span>
+                  <span class="value">{{ statistics?.route_efficiency?.average_time || 25.5 }}分钟</span>
+                </div>
+                <div class="efficiency-item">
+                  <span class="label">平均距离</span>
+                  <span class="value">{{ statistics?.route_efficiency?.average_distance || 12.3 }}km</span>
+                </div>
+                <div class="efficiency-item">
+                  <span class="label">成功率</span>
+                  <span class="value">{{ statistics?.route_efficiency?.success_rate || 94.2 }}%</span>
+                </div>
+              </div>
+            </el-card>
+
+            <el-card class="stats-card">
+              <template #header>
+                <h3>用户活跃度</h3>
+              </template>
+              <div class="activity-stats">
+                <div class="activity-item">
+                  <span class="label">活跃用户</span>
+                  <span class="value">{{ statistics?.user_activity?.active_users || 1250 }}</span>
+                </div>
+                <div class="activity-item">
+                  <span class="label">日请求量</span>
+                  <span class="value">{{ statistics?.user_activity?.daily_requests || 3400 }}</span>
+                </div>
+                <div class="activity-item">
+                  <span class="label">高峰时段</span>
+                  <span class="value">{{ statistics?.user_activity?.peak_hours?.join(', ') || '08:00, 18:00' }}</span>
+                </div>
+              </div>
+            </el-card>
+          </div>
+        </div>
+
+        <!-- 用户管理 -->
+        <div v-if="activeMenu === 'users'" class="users">
+          <el-card>
+            <template #header>
+              <div class="card-header">
+                <h3>用户管理</h3>
+                <el-button type="primary">
+                  <el-icon><Plus /></el-icon>
+                  添加用户
+                </el-button>
+              </div>
+            </template>
+            <el-table :data="users" style="width: 100%">
+              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column prop="name" label="用户名" />
+              <el-table-column prop="email" label="邮箱" />
+              <el-table-column prop="role" label="角色" />
+              <el-table-column prop="status" label="状态">
+                <template #default="scope">
+                  <el-tag :type="scope.row.status === 'active' ? 'success' : 'danger'">
+                    {{ scope.row.status === 'active' ? '活跃' : '禁用' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作">
+                <template #default="scope">
+                  <el-button size="small" @click="editUser(scope.row)">编辑</el-button>
+                  <el-button size="small" type="danger" @click="deleteUser(scope.row)">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-card>
+        </div>
+
+        <!-- 系统设置 -->
+        <div v-if="activeMenu === 'system'" class="system">
+          <el-card>
+            <template #header>
+              <h3>系统设置</h3>
+            </template>
+            <el-form :model="systemSettings" label-width="120px">
+              <el-form-item label="系统名称">
+                <el-input v-model="systemSettings.systemName" />
+              </el-form-item>
+              <el-form-item label="地图API密钥">
+                <el-input v-model="systemSettings.mapboxToken" type="password" />
+              </el-form-item>
+              <el-form-item label="数据更新间隔">
+                <el-input-number v-model="systemSettings.updateInterval" :min="1" :max="60" />
+                <span style="margin-left: 8px;">分钟</span>
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" @click="saveSettings">保存设置</el-button>
+              </el-form-item>
+            </el-form>
+          </el-card>
+        </div>
+      </main>
+    </div>
+  </div>
+</template>
+
+<script>
+import { 
+  ArrowLeft, 
+  Monitor, 
+  TrendCharts, 
+  User, 
+  Setting, 
+  CircleCheck,
+  Plus
+} from '@element-plus/icons-vue'
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { LineChart, BarChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+} from 'echarts/components'
+import VChart from 'vue-echarts'
+import { mapState, mapActions } from 'vuex'
+
+// 注册 ECharts 组件
+use([
+  CanvasRenderer,
+  LineChart,
+  BarChart,
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+])
+
+export default {
+  name: 'Admin',
+  components: {
+    ArrowLeft,
+    Monitor,
+    TrendCharts,
+    User,
+    Setting,
+    CircleCheck,
+    Plus,
+    VChart
+  },
+  data() {
+    return {
+      activeMenu: 'dashboard',
+      cities: [
+        {
+          name: '北京',
+          status: '正常',
+          statusType: 'success',
+          availability: 92,
+          tasks: 156,
+          trafficVolume: 1250
+        },
+        {
+          name: '成都',
+          status: '正常',
+          statusType: 'success',
+          availability: 88,
+          tasks: 98,
+          trafficVolume: 980
+        },
+        {
+          name: '上海',
+          status: '正常',
+          statusType: 'success',
+          availability: 95,
+          tasks: 203,
+          trafficVolume: 1450
+        },
+        {
+          name: '广州',
+          status: '正常',
+          statusType: 'success',
+          availability: 90,
+          tasks: 167,
+          trafficVolume: 1100
+        }
+      ],
+      users: [
+        { id: 1, name: '张三', email: 'zhangsan@example.com', role: '用户', status: 'active' },
+        { id: 2, name: '李四', email: 'lisi@example.com', role: '管理员', status: 'active' },
+        { id: 3, name: '王五', email: 'wangwu@example.com', role: '用户', status: 'inactive' }
+      ],
+      systemSettings: {
+        systemName: '信大通智能导航系统',
+        mapboxToken: '',
+        updateInterval: 5
+      }
+    }
+  },
+  computed: {
+    ...mapState(['dashboardData', 'statistics', 'loading', 'modelStatus']),
+    modelLoaded() {
+      return !!this.modelStatus?.ml_service?.model_loaded
+    },
+    serviceStatusText() {
+      if (!this.modelStatus) return '系统运行正常，正在获取模型状态'
+      if (this.modelStatus?.ml_service?.reachable) return '系统运行正常，模型服务在线'
+      return '系统运行降级，模型服务暂不可达，已启用后端降级策略'
+    },
+    
+    trafficChartOption() {
+      return {
+        title: {
+          text: '实时路况监控',
+          left: 'center'
+        },
+        tooltip: {
+          trigger: 'axis'
+        },
+        legend: {
+          data: ['交通流量', '平均速度'],
+          bottom: 0
+        },
+        xAxis: {
+          type: 'category',
+          data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00']
+        },
+        yAxis: [
+          {
+            type: 'value',
+            name: '交通流量',
+            position: 'left'
+          },
+          {
+            type: 'value',
+            name: '平均速度(km/h)',
+            position: 'right'
+          }
+        ],
+        series: [
+          {
+            name: '交通流量',
+            type: 'line',
+            data: [120, 80, 450, 380, 520, 480, 200],
+            smooth: true
+          },
+          {
+            name: '平均速度',
+            type: 'line',
+            yAxisIndex: 1,
+            data: [65, 75, 35, 45, 30, 35, 60],
+            smooth: true
+          }
+        ]
+      }
+    },
+    
+    trendChartOption() {
+      return {
+        title: {
+          text: '交通趋势分析',
+          left: 'center'
+        },
+        tooltip: {
+          trigger: 'axis'
+        },
+        legend: {
+          data: ['北京', '成都', '上海', '广州'],
+          bottom: 0
+        },
+        xAxis: {
+          type: 'category',
+          data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+        },
+        yAxis: {
+          type: 'value',
+          name: '交通流量'
+        },
+        series: [
+          {
+            name: '北京',
+            type: 'bar',
+            data: [1200, 1400, 1000, 1600, 1800, 800, 600]
+          },
+          {
+            name: '成都',
+            type: 'bar',
+            data: [900, 1100, 800, 1200, 1400, 600, 500]
+          },
+          {
+            name: '上海',
+            type: 'bar',
+            data: [1400, 1600, 1200, 1800, 2000, 1000, 800]
+          },
+          {
+            name: '广州',
+            type: 'bar',
+            data: [1000, 1200, 900, 1400, 1600, 800, 700]
+          }
+        ]
+      }
+    }
+  },
+  mounted() {
+    this.fetchDashboardData()
+    this.fetchStatistics()
+    this.fetchModelStatus()
+  },
+  methods: {
+    ...mapActions(['fetchDashboardData', 'fetchStatistics', 'fetchModelStatus']),
+    
+    goHome() {
+      this.$router.push('/')
+    },
+    
+    handleMenuSelect(index) {
+      this.activeMenu = index
+    },
+    
+    editUser(user) {
+      this.$message.info(`编辑用户: ${user.name}`)
+    },
+    
+    deleteUser(user) {
+      this.$confirm(`确定删除用户 ${user.name} 吗?`, '确认删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.$message.success('删除成功')
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
+    
+    saveSettings() {
+      this.$message.success('设置保存成功')
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.admin {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: white;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  padding: 0;
+  height: 64px;
+}
+
+.header-content {
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 20px;
+  
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--text-primary);
+  }
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  span {
+    color: var(--text-regular);
+  }
+}
+
+.admin-layout {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 200px;
+  background: white;
+  border-right: 1px solid var(--border-light);
+}
+
+.sidebar-menu {
+  border-right: none;
+  height: 100%;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--background-light);
+}
+
+// 仪表板样式
+.welcome-card {
+  margin-bottom: 20px;
+  
+  .el-card__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.welcome-content h1 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.welcome-content p {
+  margin: 0;
+  color: var(--text-regular);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  .stat-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    &.success {
+      background: rgba(103, 194, 58, 0.1);
+      color: var(--success-color);
+    }
+    
+    .el-icon {
+      font-size: 24px;
+    }
+  }
+  
+  .stat-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+  
+  .stat-percentage {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--success-color);
+  }
+  
+  .stat-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+}
+
+.city-data-section {
+  margin-bottom: 20px;
+  
+  h3 {
+    margin-bottom: 16px;
+    color: var(--text-primary);
+  }
+}
+
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.city-card {
+  .city-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    
+    h4 {
+      margin: 0;
+      color: var(--text-primary);
+    }
+  }
+  
+  .city-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      .metric-label {
+        color: var(--text-regular);
+        font-size: 14px;
+      }
+      
+      .metric-value {
+        font-weight: bold;
+        color: var(--text-primary);
+      }
+    }
+  }
+}
+
+.chart-card {
+  margin-bottom: 20px;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  h3 {
+    margin: 0;
+    color: var(--text-primary);
+  }
+}
+
+.chart-container {
+  height: 400px;
+}
+
+.chart {
+  height: 100%;
+  width: 100%;
+}
+
+// 统计页面样式
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.stats-card {
+  .efficiency-stats, .activity-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    
+    .efficiency-item, .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--background-base);
+      border-radius: 8px;
+      
+      .label {
+        color: var(--text-regular);
+      }
+      
+      .value {
+        font-weight: bold;
+        color: var(--primary-color);
+      }
+    }
+  }
+}
+
+// 用户管理样式
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  h3 {
+    margin: 0;
+    color: var(--text-primary);
+  }
+}
+
+// 系统设置样式
+.system {
+  max-width: 600px;
+}
+
+@media (max-width: 768px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .city-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: xindatong-mongodb-dev
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: xindatong
+    volumes:
+      - mongodb_data:/data/db
+      - ./backend/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - xindatong-network
+
+  backend:
+    build: ./backend
+    container_name: xindatong-backend-dev
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+      - MONGODB_URI=mongodb://admin:password@mongodb:27017/xindatong?authSource=admin
+      - ML_SERVICE_URL=http://ml_service:6000
+      - ML_REQUEST_TIMEOUT=8
+      - ENABLE_ML_FALLBACK=true
+    depends_on:
+      - mongodb
+    volumes:
+      - ./backend:/app
+    networks:
+      - xindatong-network
+    command: python app.py
+
+  ml_service:
+    build: ./ml_service
+    container_name: xindatong-ml-service-dev
+    restart: unless-stopped
+    ports:
+      - "6000:6000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+      - MODEL_VERSION=mock-1.0.0
+    volumes:
+      - ./ml_service:/app
+      - ./ml_service/models:/app/models
+    networks:
+      - xindatong-network
+    command: python app.py
+
+volumes:
+  mongodb_data:
+
+networks:
+  xindatong-network:
+    driver: bridge
