@@ -1,6 +1,6 @@
-按这个流程走，基本 10-20 分钟可完成一次完整演示。
+按这个流程走，可完成一次完整演示。
 
-**1. 准备配置（在 `D:\total_prac\dachuang` 执行）**
+**1. 准备配置（在 文件目录 执行）**
 ```bat
 copy backend\.env.example backend\.env
 copy ml_service\.env.example ml_service\.env
@@ -57,5 +57,3 @@ docker-compose -f docker-compose.dev.yml start ml_service
 ```bat
 docker-compose -f docker-compose.dev.yml down
 ```
-
-如果你要，我可以再给你一份“答辩口播版（3分钟）演示话术”。
