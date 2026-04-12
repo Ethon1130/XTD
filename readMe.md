@@ -1,59 +1,15 @@
-按这个流程走，可完成一次完整演示。
 
-**1. 准备配置（在 文件目录 执行）**
-```bat
-copy backend\.env.example backend\.env
-copy ml_service\.env.example ml_service\.env
-copy frontend\.env.example frontend\.env.local
-```
-然后编辑 `frontend\.env.local`，把 `VUE_APP_MAPBOX_TOKEN` 改成你自己的 Mapbox token。
 
-**2. 启动后端/数据库/模型服务**
-```bat
-docker-compose -f docker-compose.dev.yml up -d mongodb backend ml_service
-```
-
-**3. 启动前端（新开一个终端）**
-```bat
-cd frontend
-npm install
+cd D:\你的文件路径\frontend
 npm run serve
-```
 
-**4. 健康检查（新开一个终端）**
-```bat
-curl http://localhost:5000/api/health
-curl http://localhost:5000/api/navigation/model-status
-curl http://localhost:6000/api/health
-```
+浏览器输入
+http://localhost:8081
 
-**5. 打开页面演示**
-1. 首页：`http://localhost:8080`
-2. 导航页：`http://localhost:8080/navigation`
-3. 管理后台：`http://localhost:8080/admin`
+http://localhost:8081/navigation
 
-**6. 演示“AI路径计算”**
-在导航页输入起点终点，点击“计算路径”，重点展示：
-1. 距离/预计时间
-2. 策略来源（AI模型）
-3. 模型置信度
+起点：艺术学院
+终点：一号体育场
+路线调整注意尽量走公路
 
-**7. 演示“降级可用性”（加分项）**
-先停模型服务：
-```bat
-docker-compose -f docker-compose.dev.yml stop ml_service
-```
-再在导航页计算路径，展示：
-1. 仍然能出路径
-2. 策略来源变为“降级策略”
-3. 有降级原因说明
-
-恢复模型服务：
-```bat
-docker-compose -f docker-compose.dev.yml start ml_service
-```
-
-**8. 演示结束后（可选）**
-```bat
-docker-compose -f docker-compose.dev.yml down
-```
+左边选择路线 拖动图标调整  确定路线后 点击右上角复制 把坐标返回给模型 让其固定路线 后期要截图记得先把调整路线的相关组件 去掉
