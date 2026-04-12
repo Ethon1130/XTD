@@ -151,8 +151,8 @@ export default {
   data() {
     return {
       routeForm: {
-        origin: '北门',
-        destination: '图书馆'
+        origin: '艺术学院',
+        destination: '一号体育场'
       },
       isPlanning: false,
       showTraffic: true,
@@ -845,10 +845,10 @@ export default {
 .recommend-card {
   position: absolute;
   z-index: 2;
-  right: 34px;
-  top: 116px;
-  width: min(360px, calc(100% - 68px));
-  padding: 20px;
+  right: 20px;
+  top: 88px;
+  width: min(280px, calc(100% - 40px));
+  padding: 14px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #bfdbfe;
@@ -861,14 +861,15 @@ export default {
 
   strong {
     display: block;
-    margin: 10px 0 8px;
-    font-size: 24px;
+    margin: 6px 0 6px;
+    font-size: 18px;
   }
 
   p {
     margin: 0;
     color: #64748b;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.55;
   }
 }
 
