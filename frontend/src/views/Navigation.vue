@@ -75,12 +75,21 @@
           <button class="plain-button" @click="toggleTraffic">
             {{ showTraffic ? '隐藏拥堵点' : '显示拥堵点' }}
           </button>
+          <button class="plain-button edit-button" :class="{ active: editMode }" @click="toggleEditMode">
+            {{ editMode ? '关闭微调' : '手动微调' }}
+          </button>
+          <button class="plain-button" @click="copyCurrentRoute">
+            复制坐标
+          </button>
         </div>
 
         <div class="schematic-map">
           <div ref="mapContainer" class="real-map"></div>
           <div v-if="mapError" class="map-error">
             地图瓦片暂时不可用，请检查网络；路线规划图层仍可用于演示。
+          </div>
+          <div v-if="editMode" class="edit-tip">
+            拖动蓝色编号点调整路线，复制坐标后发给我即可固定。
           </div>
 
           <div class="recommend-card">
@@ -122,6 +131,7 @@
               <p>{{ item.desc }}</p>
             </div>
           </div>
+          <button class="copy-button" @click="copyCurrentRoute">复制当前路线坐标</button>
         </section>
       </aside>
     </section>
@@ -150,64 +160,87 @@ export default {
       mapReady: false,
       mapError: false,
       mapMarkers: [],
-      preference: '避开拥堵',
-      selectedRouteKey: 'safe',
-      preferences: ['避开拥堵', '时间最短', '步行友好'],
+      routeControlMarkers: [],
+      editMode: true,
+      trafficPoints: {
+        danger: [104.0018, 30.5579],
+        warning: [103.9968, 30.5627]
+      },
+      preference: '顺时针过桥',
+      selectedRouteKey: 'clockwiseBridge',
+      preferences: ['顺时针过桥', '顺时针沿河', '逆时针路线'],
       routeOptions: [
         {
-          key: 'safe',
-          name: '推荐路线',
+          key: 'clockwiseBridge',
+          name: '顺时针过桥路线',
+          time: '17 分钟',
+          distance: '3.4 km',
+          saving: '6 分钟',
+          reason: '沿南侧道路绕行，通过白石桥过河',
+          detail: '从西侧入口出发后沿校内道路向南绕行，在白石桥位置过河，再接入图书馆方向，不直接跨越江安河。',
+          coordinates: [
+            [103.9896, 30.5607],
+            [103.9901, 30.5596],
+            [103.9916, 30.5585],
+            [103.9937, 30.5577],
+            [103.9960, 30.5574],
+            [103.9982, 30.5577],
+            [103.9998, 30.5585],
+            [104.0008, 30.5596],
+            [104.0022, 30.5598],
+            [104.0037, 30.5595]
+          ]
+        },
+        {
+          key: 'clockwiseRiver',
+          name: '顺时针沿河路线',
           time: '18 分钟',
-          distance: '3.6 km',
-          saving: '7 分钟',
-          reason: '避开拥堵，稳定到达',
-          detail: '绕开中段拥堵点，优先走主干道和低冲突路口，适合演示智能规划能力。',
+          distance: '3.7 km',
+          saving: '5 分钟',
+          reason: '沿江安河北侧道路绕行',
+          detail: '贴着不高山上方与江安河北侧道路行进，经过桥位后转入东侧道路，绕行更自然，展示沿河道路规划效果。',
           coordinates: [
-            [103.9908, 30.5601],
-            [103.9931, 30.5597],
-            [103.9954, 30.5592],
-            [103.9977, 30.5579],
-            [104.0005, 30.5581],
-            [104.0027, 30.5592]
+            [103.9896, 30.5607],
+            [103.9908, 30.5614],
+            [103.9925, 30.5619],
+            [103.9946, 30.5624],
+            [103.9968, 30.5627],
+            [103.9990, 30.5625],
+            [104.0005, 30.5616],
+            [104.0014, 30.5605],
+            [104.0037, 30.5595]
           ]
         },
         {
-          key: 'fast',
-          name: '最快路线',
-          time: '15 分钟',
-          distance: '3.1 km',
-          saving: '4 分钟',
-          reason: '距离更短，拥堵风险较高',
-          detail: '路线更直接，但经过慢行路段，适合说明系统会在速度和风险之间权衡。',
-          coordinates: [
-            [103.9908, 30.5601],
-            [103.9944, 30.5598],
-            [103.9976, 30.5594],
-            [104.0005, 30.5584],
-            [104.0027, 30.5592]
-          ]
-        },
-        {
-          key: 'smooth',
-          name: '平稳路线',
-          time: '21 分钟',
-          distance: '4.2 km',
+          key: 'counterclockwise',
+          name: '逆时针备选路线',
+          time: '20 分钟',
+          distance: '4.0 km',
           saving: '拥堵风险低',
-          reason: '绕行更远，路况更稳',
-          detail: '避开拥堵区域和复杂路口，适合低风险通行场景。',
+          reason: '沿外圈道路绕行，避开拥堵点',
+          detail: '从西侧入口向外圈绕行，再从东侧道路接近终点；路线更长，但通行冲突更少。',
           coordinates: [
-            [103.9908, 30.5601],
-            [103.9918, 30.5578],
-            [103.9944, 30.5568],
-            [103.9982, 30.5571],
-            [104.0012, 30.558],
-            [104.0027, 30.5592]
+            [103.9896, 30.5607],
+            [103.9891, 30.5599],
+            [103.9888, 30.5594],
+            [103.9890, 30.5586],
+            [103.9896, 30.5576],
+            [103.9907, 30.5569],
+            [103.9920, 30.5565],
+            [103.9937, 30.5563],
+            [103.9954, 30.5562],
+            [103.9973, 30.5564],
+            [103.9989, 30.5568],
+            [104.0005, 30.5572],
+            [104.0018, 30.5579],
+            [104.0028, 30.5587],
+            [104.0037, 30.5595]
           ]
         }
       ],
       reasons: [
-        { title: '实时路况', desc: '识别拥堵点和慢行路段，动态调整推荐权重。' },
-        { title: '多路线对比', desc: '同时生成推荐、最快、平稳三类候选方案。' },
+        { title: '道路约束', desc: '候选线路沿校区道路折线连接，避开湖区、绿地和建筑区域。' },
+        { title: '桥梁通行', desc: '顺时针路线在桥位过河，不直接跨越江安河水域。' },
         { title: '可解释结果', desc: '展示预计时间、距离、节省时间和选择理由。' }
       ]
     }
@@ -223,6 +256,9 @@ export default {
     },
     showTraffic() {
       this.renderMarkers()
+    },
+    editMode() {
+      this.renderRouteControls()
     }
   },
   mounted() {
@@ -230,6 +266,7 @@ export default {
   },
   beforeUnmount() {
     this.clearMarkers()
+    this.clearRouteControls()
     if (this.map) {
       this.map.remove()
       this.map = null
@@ -273,6 +310,7 @@ export default {
         this.addRouteLayers()
         this.updateSelectedRoute()
         this.renderMarkers()
+        this.renderRouteControls()
       })
       this.map.on('error', () => {
         this.mapError = true
@@ -302,7 +340,7 @@ export default {
           type: 'line',
           source: `candidate-${route.key}`,
           paint: {
-            'line-color': route.key === 'fast' ? '#f59e0b' : route.key === 'smooth' ? '#10b981' : '#64748b',
+            'line-color': route.key === 'counterclockwise' ? '#10b981' : route.key === 'clockwiseRiver' ? '#06b6d4' : '#64748b',
             'line-width': 5,
             'line-opacity': 0.45,
             'line-dasharray': [2, 2]
@@ -351,7 +389,19 @@ export default {
       if (!this.mapReady || !this.map) return
       const source = this.map.getSource('selected-route')
       if (source) source.setData(this.lineData(this.selectedRoute.coordinates))
+      const candidateSource = this.map.getSource(`candidate-${this.selectedRoute.key}`)
+      if (candidateSource) candidateSource.setData(this.lineData(this.selectedRoute.coordinates))
       this.fitRouteBounds(this.selectedRoute.coordinates)
+      this.renderMarkers()
+      this.renderRouteControls()
+    },
+    refreshCurrentRouteSource() {
+      if (!this.mapReady || !this.map) return
+      const data = this.lineData(this.selectedRoute.coordinates)
+      const source = this.map.getSource('selected-route')
+      if (source) source.setData(data)
+      const candidateSource = this.map.getSource(`candidate-${this.selectedRoute.key}`)
+      if (candidateSource) candidateSource.setData(data)
       this.renderMarkers()
     },
     fitRouteBounds(coordinates) {
@@ -361,27 +411,98 @@ export default {
         duration: 450
       })
     },
-    createMarker(label, className, coordinates) {
+    createMarker(label, className, coordinates, options = {}) {
       const el = document.createElement('div')
       el.className = `map-marker ${className}`
       el.textContent = label
-      return new mapboxgl.Marker({ element: el }).setLngLat(coordinates).addTo(this.map)
+      return new mapboxgl.Marker({ element: el, draggable: !!options.draggable })
+        .setLngLat(coordinates)
+        .addTo(this.map)
     },
     clearMarkers() {
       this.mapMarkers.forEach((marker) => marker.remove())
       this.mapMarkers = []
     },
+    clearRouteControls() {
+      this.routeControlMarkers.forEach((marker) => marker.remove())
+      this.routeControlMarkers = []
+    },
     renderMarkers() {
       if (!this.mapReady || !this.map) return
       this.clearMarkers()
       const coords = this.selectedRoute.coordinates
-      this.mapMarkers.push(this.createMarker('起', 'start', coords[0]))
-      this.mapMarkers.push(this.createMarker('终', 'end', coords[coords.length - 1]))
+      const startMarker = this.createMarker('起', 'start', coords[0], { draggable: this.editMode })
+      startMarker.on('drag', () => this.updateEndpointFromMarker(startMarker, 'start'))
+      startMarker.on('dragend', () => this.updateEndpointFromMarker(startMarker, 'start'))
+      this.mapMarkers.push(startMarker)
+
+      const endMarker = this.createMarker('终', 'end', coords[coords.length - 1], { draggable: this.editMode })
+      endMarker.on('drag', () => this.updateEndpointFromMarker(endMarker, 'end'))
+      endMarker.on('dragend', () => this.updateEndpointFromMarker(endMarker, 'end'))
+      this.mapMarkers.push(endMarker)
 
       if (this.showTraffic) {
-        this.mapMarkers.push(this.createMarker('堵', 'danger', [104.0005, 30.5584]))
-        this.mapMarkers.push(this.createMarker('慢', 'warning', [103.9976, 30.5594]))
+        const dangerMarker = this.createMarker('堵', 'danger', this.trafficPoints.danger, { draggable: this.editMode })
+        dangerMarker.on('drag', () => this.updateTrafficPointFromMarker(dangerMarker, 'danger'))
+        dangerMarker.on('dragend', () => this.updateTrafficPointFromMarker(dangerMarker, 'danger'))
+        this.mapMarkers.push(dangerMarker)
+
+        const warningMarker = this.createMarker('慢', 'warning', this.trafficPoints.warning, { draggable: this.editMode })
+        warningMarker.on('drag', () => this.updateTrafficPointFromMarker(warningMarker, 'warning'))
+        warningMarker.on('dragend', () => this.updateTrafficPointFromMarker(warningMarker, 'warning'))
+        this.mapMarkers.push(warningMarker)
       }
+    },
+    updateEndpointFromMarker(marker, type) {
+      const lngLat = marker.getLngLat()
+      const coordinate = [Number(lngLat.lng.toFixed(6)), Number(lngLat.lat.toFixed(6))]
+      const coords = this.selectedRoute.coordinates
+      if (type === 'start') {
+        coords.splice(0, 1, coordinate)
+      } else {
+        coords.splice(coords.length - 1, 1, coordinate)
+      }
+      this.refreshCurrentRouteSource()
+      this.renderRouteControls()
+    },
+    updateTrafficPointFromMarker(marker, key) {
+      const lngLat = marker.getLngLat()
+      this.trafficPoints[key] = [Number(lngLat.lng.toFixed(6)), Number(lngLat.lat.toFixed(6))]
+    },
+    renderRouteControls() {
+      if (!this.mapReady || !this.map) return
+      this.clearRouteControls()
+      if (!this.editMode) return
+
+      this.selectedRoute.coordinates.forEach((coord, index) => {
+        const el = document.createElement('div')
+        el.className = 'route-control-marker'
+        el.textContent = String(index + 1)
+
+        const marker = new mapboxgl.Marker({ element: el, draggable: true })
+          .setLngLat(coord)
+          .addTo(this.map)
+
+        marker.on('drag', () => {
+          const lngLat = marker.getLngLat()
+          this.selectedRoute.coordinates.splice(index, 1, [
+            Number(lngLat.lng.toFixed(6)),
+            Number(lngLat.lat.toFixed(6))
+          ])
+          this.refreshCurrentRouteSource()
+        })
+
+        marker.on('dragend', () => {
+          const lngLat = marker.getLngLat()
+          this.selectedRoute.coordinates.splice(index, 1, [
+            Number(lngLat.lng.toFixed(6)),
+            Number(lngLat.lat.toFixed(6))
+          ])
+          this.refreshCurrentRouteSource()
+        })
+
+        this.routeControlMarkers.push(marker)
+      })
     },
     planRoute() {
       if (!this.routeForm.origin || !this.routeForm.destination) {
@@ -391,13 +512,39 @@ export default {
 
       this.isPlanning = true
       window.setTimeout(() => {
-        this.selectedRouteKey = this.preference === '时间最短' ? 'fast' : this.preference === '步行友好' ? 'smooth' : 'safe'
+        if (this.preference === '逆时针路线') {
+          this.selectedRouteKey = 'counterclockwise'
+        } else if (this.preference === '顺时针沿河') {
+          this.selectedRouteKey = 'clockwiseRiver'
+        } else {
+          this.selectedRouteKey = 'clockwiseBridge'
+        }
         this.isPlanning = false
         this.$message.success('路线规划完成')
       }, 600)
     },
     toggleTraffic() {
       this.showTraffic = !this.showTraffic
+    },
+    toggleEditMode() {
+      this.editMode = !this.editMode
+    },
+    async copyCurrentRoute() {
+      const payload = {
+        key: this.selectedRoute.key,
+        name: this.selectedRoute.name,
+        coordinates: this.selectedRoute.coordinates,
+        trafficPoints: this.trafficPoints
+      }
+      const text = JSON.stringify(payload, null, 2)
+
+      try {
+        await navigator.clipboard.writeText(text)
+        this.$message.success('当前路线坐标已复制')
+      } catch (error) {
+        console.log(text)
+        this.$message.warning('浏览器限制复制，坐标已输出到控制台')
+      }
     }
   }
 }
@@ -437,6 +584,12 @@ export default {
   color: #334155;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
+}
+
+.edit-button.active {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
 }
 
 .back-button {
@@ -674,6 +827,21 @@ export default {
   line-height: 1.6;
 }
 
+.edit-tip {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  z-index: 3;
+  max-width: 360px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #1d4ed8;
+  background: rgba(239, 246, 255, 0.94);
+  border: 1px solid #93c5fd;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
 .recommend-card {
   position: absolute;
   z-index: 2;
@@ -731,6 +899,26 @@ export default {
 
 :deep(.map-marker.warning) {
   background: #f97316;
+}
+
+:deep(.route-control-marker) {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #2563eb;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: grab;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
+}
+
+:deep(.route-control-marker:active) {
+  cursor: grabbing;
 }
 
 :deep(.mapboxgl-ctrl-bottom-left),
@@ -801,6 +989,19 @@ export default {
     margin: 0 0 6px;
     font-size: 16px;
   }
+}
+
+.copy-button {
+  width: 100%;
+  height: 42px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #0f172a;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
 }
 
 @media (max-width: 1180px) {
