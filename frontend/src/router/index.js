@@ -9,7 +9,7 @@ const routes = [
     name: 'Home',
     component: Home,
     meta: {
-      title: '信大通智能导航系统'
+      title: '信达通智能导航系统'
     }
   },
   {
@@ -17,7 +17,7 @@ const routes = [
     name: 'Navigation',
     component: Navigation,
     meta: {
-      title: '智能导航 - 信大通'
+      title: '智能导航 - 信达通'
     }
   },
   {
@@ -25,7 +25,7 @@ const routes = [
     name: 'Admin',
     component: Admin,
     meta: {
-      title: '管理后台 - 信大通'
+      title: '管理后台 - 信达通'
     }
   }
 ]
@@ -37,7 +37,7 @@ const router = createRouter({
 
 // 路由守卫 - 设置页面标题
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title || '信大通智能导航系统'
+  document.title = to.meta.title || '信达通智能导航系统'
   next()
 })
 

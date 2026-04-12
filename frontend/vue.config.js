@@ -12,10 +12,7 @@ module.exports = defineConfig({
       }
     },
     client: {
-      overlay: {
-        errors: true,
-        warnings: false
-      }
+      overlay: false
     }
   },
   configureWebpack: {
