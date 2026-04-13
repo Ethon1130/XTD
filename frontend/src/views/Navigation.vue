@@ -25,6 +25,18 @@
             <strong>规划条件</strong>
           </div>
 
+          <label>城市预设</label>
+          <div class="city-switch">
+            <button
+              v-for="city in cityOptions"
+              :key="city.key"
+              :class="{ active: selectedCityKey === city.key }"
+              @click="selectCity(city.key)"
+            >
+              {{ city.name }}
+            </button>
+          </div>
+
           <label>起点</label>
           <el-input v-model="routeForm.origin" size="large" placeholder="请输入起点" />
 
@@ -88,10 +100,6 @@
           <div v-if="mapError" class="map-error">
             地图瓦片暂时不可用，请检查网络；路线规划图层仍可用于演示。
           </div>
-          <div v-if="editMode" class="edit-tip">
-            拖动蓝色编号点调整路线，复制坐标后发给我即可固定。
-          </div>
-
           <div class="recommend-card">
             <span>AI 推荐</span>
             <strong>{{ selectedRoute.name }}</strong>
@@ -143,17 +151,262 @@ import { ArrowLeft } from '@element-plus/icons-vue'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
+const routePreferences = ['穿城主干线', '南侧绕行', '北侧绕行']
+
+const cityPresets = {
+  chengdu: {
+    routeForm: {
+      origin: '金沙遗址博物馆',
+      destination: '成都东站'
+    },
+    mapView: {
+      center: [104.077, 30.657],
+      zoom: 11.1,
+      minZoom: 10
+    },
+    trafficPoints: {
+      danger: [
+        [104.0632, 30.6574],
+        [104.0783, 30.6573],
+        [104.0941, 30.6522],
+        [104.0672, 30.6055],
+        [104.1206, 30.6687]
+      ],
+      warning: [
+        [104.0281, 30.6739],
+        [104.0456, 30.6669],
+        [104.0605, 30.6243],
+        [104.0874, 30.5991],
+        [104.1047, 30.6848],
+        [104.1352, 30.6495]
+      ]
+    },
+    routeOptions: [
+      {
+        key: 'clockwiseBridge',
+        name: '穿城主干线',
+        time: '42 分钟',
+        distance: '17.6 km',
+        saving: '8 分钟',
+        reason: '经一环、天府广场与春熙路片区横向穿城',
+        detail: '从金沙片区出发，经青羊宫、天府广场、春熙路和万年场片区，最后接入成都东站方向，覆盖主城区东西向核心走廊。',
+        coordinates: [
+          [104.0116, 30.6817],
+          [104.0198, 30.6784],
+          [104.0281, 30.6739],
+          [104.0365, 30.6702],
+          [104.0456, 30.6669],
+          [104.0544, 30.6621],
+          [104.0632, 30.6574],
+          [104.0708, 30.6574],
+          [104.0783, 30.6573],
+          [104.0861, 30.655],
+          [104.0941, 30.6522],
+          [104.1027, 30.6485],
+          [104.1114, 30.6446],
+          [104.1203, 30.6412],
+          [104.1286, 30.6379],
+          [104.1352, 30.6345],
+          [104.1417, 30.6312]
+        ]
+      },
+      {
+        key: 'clockwiseRiver',
+        name: '南侧绕行路线',
+        time: '48 分钟',
+        distance: '21.8 km',
+        saving: '避开中心拥堵',
+        reason: '经武侯祠、成都南站和科华路向东接入',
+        detail: '路线从金沙片区向南绕行，经杜甫草堂、武侯祠、桐梓林和成都南站，再沿科华路方向折向成都东站，适合展示避开市中心的方案。',
+        coordinates: [
+          [104.0116, 30.6817],
+          [104.0194, 30.6712],
+          [104.0285, 30.6602],
+          [104.0389, 30.651],
+          [104.0492, 30.6426],
+          [104.0554, 30.6337],
+          [104.0605, 30.6243],
+          [104.0639, 30.6146],
+          [104.0672, 30.6055],
+          [104.0772, 30.6011],
+          [104.0874, 30.5991],
+          [104.0983, 30.6027],
+          [104.1096, 30.6078],
+          [104.1192, 30.6144],
+          [104.1282, 30.6205],
+          [104.136, 30.6257],
+          [104.1417, 30.6312]
+        ]
+      },
+      {
+        key: 'counterclockwise',
+        name: '北侧绕行路线',
+        time: '51 分钟',
+        distance: '22.4 km',
+        saving: '拥堵风险低',
+        reason: '经茶店子、驷马桥和建设路片区绕开中心',
+        detail: '路线从金沙片区向北绕行，经茶店子、沙湾、驷马桥和建设路，再从东侧接近成都东站；路线更长，但能避开天府广场周边压力点。',
+        coordinates: [
+          [104.0116, 30.6817],
+          [104.0183, 30.6878],
+          [104.0258, 30.6945],
+          [104.0356, 30.6996],
+          [104.0457, 30.7046],
+          [104.0558, 30.7054],
+          [104.0661, 30.7053],
+          [104.0771, 30.7014],
+          [104.0876, 30.6962],
+          [104.0965, 30.6912],
+          [104.1047, 30.6848],
+          [104.1129, 30.6764],
+          [104.1206, 30.6687],
+          [104.1287, 30.659],
+          [104.1352, 30.6495],
+          [104.1391, 30.6405],
+          [104.1417, 30.6312]
+        ]
+      }
+    ],
+    reasons: [
+      { title: '城区覆盖', desc: '候选线路横跨成都主城区东西向走廊，便于一屏查看整体路线形态。' },
+      { title: '绕行策略', desc: '中心、南侧、北侧三条路线分别展示不同通行压力下的备选方案。' },
+      { title: '可解释结果', desc: '展示预计时间、距离、节省时间和选择理由。' }
+    ]
+  },
+  beijing: {
+    routeForm: {
+      origin: '颐和园',
+      destination: '北京城市副中心站'
+    },
+    mapView: {
+      center: [116.505, 39.938],
+      zoom: 10,
+      minZoom: 9
+    },
+    trafficPoints: {
+      danger: [
+        [116.3558, 39.9414],
+        [116.3975, 39.9087],
+        [116.4612, 39.9091],
+        [116.4695, 39.9981],
+        [116.6128, 39.9488]
+      ],
+      warning: [
+        [116.3162, 39.9848],
+        [116.3314, 39.895],
+        [116.3854, 39.8682],
+        [116.4976, 39.9084],
+        [116.5448, 39.9761],
+        [116.6722, 39.925]
+      ]
+    },
+    routeOptions: [
+      {
+        key: 'clockwiseBridge',
+        name: '穿城主干线',
+        time: '68 分钟',
+        distance: '42.8 km',
+        saving: '12 分钟',
+        reason: '经中关村、西直门、天安门、国贸横向穿城',
+        detail: '从颐和园出发，经中关村、西直门、天安门、东单、国贸和四惠片区，最后接入通州副中心方向，展示北京东西向穿城主走廊。',
+        coordinates: [
+          [116.2755, 39.9998],
+          [116.2966, 39.9928],
+          [116.3162, 39.9848],
+          [116.3365, 39.9632],
+          [116.3558, 39.9414],
+          [116.3565, 39.9236],
+          [116.3975, 39.9087],
+          [116.4186, 39.9135],
+          [116.4612, 39.9091],
+          [116.4976, 39.9084],
+          [116.5445, 39.9117],
+          [116.5898, 39.9142],
+          [116.6377, 39.9154],
+          [116.6722, 39.925],
+          [116.7033, 39.9145],
+          [116.7299, 39.9029]
+        ]
+      },
+      {
+        key: 'clockwiseRiver',
+        name: '南侧绕行路线',
+        time: '76 分钟',
+        distance: '49.6 km',
+        saving: '避开核心拥堵',
+        reason: '经公主坟、北京西站、丽泽和南四环绕行',
+        detail: '路线从颐和园向南绕行，经公主坟、北京西站、丽泽、分钟寺与南四环东段，再折向通州副中心，适合展示避开中心城区的方案。',
+        coordinates: [
+          [116.2755, 39.9998],
+          [116.2862, 39.976],
+          [116.2985, 39.9525],
+          [116.3108, 39.927],
+          [116.3161, 39.9074],
+          [116.3314, 39.895],
+          [116.3567, 39.8792],
+          [116.3854, 39.8682],
+          [116.4212, 39.8584],
+          [116.4638, 39.8581],
+          [116.5076, 39.8627],
+          [116.5522, 39.8735],
+          [116.5994, 39.8847],
+          [116.6484, 39.8896],
+          [116.6938, 39.8958],
+          [116.7299, 39.9029]
+        ]
+      },
+      {
+        key: 'counterclockwise',
+        name: '北侧绕行路线',
+        time: '73 分钟',
+        distance: '47.2 km',
+        saving: '拥堵风险低',
+        reason: '经奥体、望京、东坝和通州北侧绕行',
+        detail: '路线从颐和园北侧出发，经中关村北、奥体、望京、东坝与通州北侧，再接入北京城市副中心站；路线更长，但能绕开天安门和国贸核心压力点。',
+        coordinates: [
+          [116.2755, 39.9998],
+          [116.2944, 40.0078],
+          [116.3152, 40.0142],
+          [116.3438, 40.0137],
+          [116.3724, 40.0068],
+          [116.3971, 40.0032],
+          [116.4318, 40.001],
+          [116.4695, 39.9981],
+          [116.5058, 39.9895],
+          [116.5448, 39.9761],
+          [116.5814, 39.9618],
+          [116.6128, 39.9488],
+          [116.6489, 39.9367],
+          [116.6868, 39.9228],
+          [116.7124, 39.9116],
+          [116.7299, 39.9029]
+        ]
+      }
+    ],
+    reasons: [
+      { title: '城区覆盖', desc: '候选线路从北京西北侧横跨到通州副中心方向，便于一屏查看整体穿城效果。' },
+      { title: '绕行策略', desc: '中心、南侧、北侧三条路线分别覆盖核心城区、南四环和北部绕行走廊。' },
+      { title: '可解释结果', desc: '展示预计时间、距离、节省时间和选择理由。' }
+    ]
+  }
+}
+
 export default {
   name: 'Navigation',
   components: {
     ArrowLeft
   },
   data() {
+    const activePreset = JSON.parse(JSON.stringify(cityPresets.chengdu))
+
     return {
-      routeForm: {
-        origin: '艺术学院',
-        destination: '一号体育场'
-      },
+      selectedCityKey: 'chengdu',
+      cityOptions: [
+        { key: 'chengdu', name: '成都' },
+        { key: 'beijing', name: '北京' }
+      ],
+      cityPresets,
+      routeForm: activePreset.routeForm,
       isPlanning: false,
       showTraffic: true,
       map: null,
@@ -162,87 +415,13 @@ export default {
       mapMarkers: [],
       routeControlMarkers: [],
       editMode: true,
-      trafficPoints: {
-        danger: [104.0018, 30.5579],
-        warning: [103.9968, 30.5627]
-      },
-      preference: '顺时针过桥',
+      mapView: activePreset.mapView,
+      trafficPoints: activePreset.trafficPoints,
+      preference: routePreferences[0],
       selectedRouteKey: 'clockwiseBridge',
-      preferences: ['顺时针过桥', '顺时针沿河', '逆时针路线'],
-      routeOptions: [
-        {
-          key: 'clockwiseBridge',
-          name: '顺时针过桥路线',
-          time: '17 分钟',
-          distance: '3.4 km',
-          saving: '6 分钟',
-          reason: '沿南侧道路绕行，通过白石桥过河',
-          detail: '从西侧入口出发后沿校内道路向南绕行，在白石桥位置过河，再接入图书馆方向，不直接跨越江安河。',
-          coordinates: [
-              [103.9896, 30.5607],
-              [103.992274, 30.559834],
-              [103.99245, 30.558908],
-              [103.993642, 30.557392],
-              [103.995949, 30.557939],
-              [103.997689, 30.558343],
-              [103.998764, 30.55852],
-              [103.999018, 30.557695],
-              [104.00285, 30.560102],
-              [104.0037, 30.5595]
-          ]
-        },
-        {
-          key: 'clockwiseRiver',
-          name: '顺时针沿河路线',
-          time: '18 分钟',
-          distance: '3.7 km',
-          saving: '5 分钟',
-          reason: '沿江安河北侧道路绕行',
-          detail: '贴着不高山上方与江安河北侧道路行进，经过桥位后转入东侧道路，绕行更自然，展示沿河道路规划效果。',
-          coordinates: [
-            [103.9896, 30.5607],
-            [103.990698, 30.560117],
-            [103.992414, 30.55991],
-            [103.993291, 30.56176],
-            [103.995008, 30.562437],
-            [103.997911, 30.562796],
-            [103.999473, 30.562861],
-            [104.00117, 30.561165],
-            [104.0037, 30.5595]
-          ]
-        },
-        {
-          key: 'counterclockwise',
-          name: '逆时针备选路线',
-          time: '20 分钟',
-          distance: '4.0 km',
-          saving: '拥堵风险低',
-          reason: '沿外圈道路绕行，避开拥堵点',
-          detail: '从西侧入口向外圈绕行，再从东侧道路接近终点；路线更长，但通行冲突更少。',
-          coordinates: [
-              [103.9896, 30.5607],
-              [103.98955, 30.559905],
-              [103.990024, 30.558182],
-              [103.990346, 30.558051],
-              [103.990465, 30.557161],
-              [103.991312, 30.556183],
-              [103.993007, 30.557324],
-              [103.993915, 30.557411],
-              [103.994378, 30.556862],
-              [103.996533, 30.556015],
-              [103.998909, 30.557576],
-              [103.999034, 30.557182],
-              [103.999247, 30.557321],
-              [103.999627, 30.557257],
-              [104.003456, 30.55972]
-          ]
-        }
-      ],
-      reasons: [
-        { title: '道路约束', desc: '候选线路沿校区道路折线连接，避开湖区、绿地和建筑区域。' },
-        { title: '桥梁通行', desc: '顺时针路线在桥位过河，不直接跨越江安河水域。' },
-        { title: '可解释结果', desc: '展示预计时间、距离、节省时间和选择理由。' }
-      ]
+      preferences: routePreferences,
+      routeOptions: activePreset.routeOptions,
+      reasons: activePreset.reasons
     }
   },
   computed: {
@@ -298,9 +477,9 @@ export default {
             }
           ]
         },
-        center: [103.9973, 30.5587],
-        zoom: 15.1,
-        minZoom: 12,
+        center: this.mapView.center,
+        zoom: this.mapView.zoom,
+        minZoom: this.mapView.minZoom,
         maxZoom: 18
       })
 
@@ -385,6 +564,37 @@ export default {
         }
       })
     },
+    clonePreset(preset) {
+      return JSON.parse(JSON.stringify(preset))
+    },
+    selectCity(cityKey) {
+      if (cityKey === this.selectedCityKey) return
+      const preset = this.clonePreset(this.cityPresets[cityKey])
+      this.selectedCityKey = cityKey
+      this.routeForm = preset.routeForm
+      this.mapView = preset.mapView
+      this.trafficPoints = preset.trafficPoints
+      this.routeOptions = preset.routeOptions
+      this.reasons = preset.reasons
+      this.preference = routePreferences[0]
+      this.selectedRouteKey = 'clockwiseBridge'
+
+      if (!this.mapReady || !this.map) return
+      this.map.setMinZoom(this.mapView.minZoom)
+      this.map.jumpTo({
+        center: this.mapView.center,
+        zoom: this.mapView.zoom
+      })
+      this.syncCandidateRouteSources()
+      this.updateSelectedRoute()
+    },
+    syncCandidateRouteSources() {
+      if (!this.mapReady || !this.map) return
+      this.routeOptions.forEach((route) => {
+        const source = this.map.getSource(`candidate-${route.key}`)
+        if (source) source.setData(this.lineData(route.coordinates))
+      })
+    },
     updateSelectedRoute() {
       if (!this.mapReady || !this.map) return
       const source = this.map.getSource('selected-route')
@@ -407,7 +617,8 @@ export default {
     fitRouteBounds(coordinates) {
       const bounds = coordinates.reduce((box, coord) => box.extend(coord), new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]))
       this.map.fitBounds(bounds, {
-        padding: { top: 90, right: 120, bottom: 80, left: 90 },
+        padding: { top: 150, right: 150, bottom: 90, left: 110 },
+        maxZoom: 12,
         duration: 450
       })
     },
@@ -442,15 +653,19 @@ export default {
       this.mapMarkers.push(endMarker)
 
       if (this.showTraffic) {
-        const dangerMarker = this.createMarker('堵', 'danger', this.trafficPoints.danger, { draggable: this.editMode })
-        dangerMarker.on('drag', () => this.updateTrafficPointFromMarker(dangerMarker, 'danger'))
-        dangerMarker.on('dragend', () => this.updateTrafficPointFromMarker(dangerMarker, 'danger'))
-        this.mapMarkers.push(dangerMarker)
+        this.trafficPoints.danger.forEach((coord, index) => {
+          const dangerMarker = this.createMarker('堵', 'danger', coord, { draggable: this.editMode })
+          dangerMarker.on('drag', () => this.updateTrafficPointFromMarker(dangerMarker, 'danger', index))
+          dangerMarker.on('dragend', () => this.updateTrafficPointFromMarker(dangerMarker, 'danger', index))
+          this.mapMarkers.push(dangerMarker)
+        })
 
-        const warningMarker = this.createMarker('慢', 'warning', this.trafficPoints.warning, { draggable: this.editMode })
-        warningMarker.on('drag', () => this.updateTrafficPointFromMarker(warningMarker, 'warning'))
-        warningMarker.on('dragend', () => this.updateTrafficPointFromMarker(warningMarker, 'warning'))
-        this.mapMarkers.push(warningMarker)
+        this.trafficPoints.warning.forEach((coord, index) => {
+          const warningMarker = this.createMarker('慢', 'warning', coord, { draggable: this.editMode })
+          warningMarker.on('drag', () => this.updateTrafficPointFromMarker(warningMarker, 'warning', index))
+          warningMarker.on('dragend', () => this.updateTrafficPointFromMarker(warningMarker, 'warning', index))
+          this.mapMarkers.push(warningMarker)
+        })
       }
     },
     updateEndpointFromMarker(marker, type) {
@@ -465,9 +680,9 @@ export default {
       this.refreshCurrentRouteSource()
       this.renderRouteControls()
     },
-    updateTrafficPointFromMarker(marker, key) {
+    updateTrafficPointFromMarker(marker, key, index) {
       const lngLat = marker.getLngLat()
-      this.trafficPoints[key] = [Number(lngLat.lng.toFixed(6)), Number(lngLat.lat.toFixed(6))]
+      this.trafficPoints[key].splice(index, 1, [Number(lngLat.lng.toFixed(6)), Number(lngLat.lat.toFixed(6))])
     },
     renderRouteControls() {
       if (!this.mapReady || !this.map) return
@@ -512,9 +727,9 @@ export default {
 
       this.isPlanning = true
       window.setTimeout(() => {
-        if (this.preference === '逆时针路线') {
+        if (this.preference === '北侧绕行') {
           this.selectedRouteKey = 'counterclockwise'
-        } else if (this.preference === '顺时针沿河') {
+        } else if (this.preference === '南侧绕行') {
           this.selectedRouteKey = 'clockwiseRiver'
         } else {
           this.selectedRouteKey = 'clockwiseBridge'
@@ -531,6 +746,7 @@ export default {
     },
     async copyCurrentRoute() {
       const payload = {
+        city: this.selectedCityKey,
         key: this.selectedRoute.key,
         name: this.selectedRoute.name,
         coordinates: this.selectedRoute.coordinates,
@@ -574,6 +790,7 @@ export default {
 
 .plain-button,
 .primary-button,
+.city-switch button,
 .preference-grid button,
 .route-option {
   border: 0;
@@ -704,6 +921,27 @@ export default {
   font-weight: 800;
 }
 
+.city-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+
+  button {
+    min-height: 40px;
+    border-radius: 8px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-weight: 800;
+  }
+
+  .active {
+    color: #ffffff;
+    background: #0f172a;
+    border-color: #0f172a;
+  }
+}
+
 .preference-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -828,21 +1066,6 @@ export default {
   color: #92400e;
   background: rgba(255, 251, 235, 0.94);
   border: 1px solid #fcd34d;
-  line-height: 1.6;
-}
-
-.edit-tip {
-  position: absolute;
-  left: 24px;
-  top: 24px;
-  z-index: 3;
-  max-width: 360px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  color: #1d4ed8;
-  background: rgba(239, 246, 255, 0.94);
-  border: 1px solid #93c5fd;
-  font-weight: 800;
   line-height: 1.6;
 }
 
