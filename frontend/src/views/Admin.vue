@@ -500,16 +500,20 @@ export default {
 
 <style scoped lang="scss">
 .admin {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  padding: 20px;
+  gap: 16px;
 }
 
 .header {
-  background: white;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  padding: 0;
-  height: 64px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-ambient);
+  padding: 0 12px;
+  height: 76px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-glow);
 }
 
 .header-content {
@@ -546,8 +550,10 @@ export default {
 
 .sidebar {
   width: 200px;
-  background: white;
-  border-right: 1px solid var(--border-light);
+  background: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  margin-right: 14px;
 }
 
 .sidebar-menu {
@@ -559,7 +565,9 @@ export default {
   flex: 1;
   padding: 20px;
   overflow-y: auto;
-  background: var(--background-light);
+  background: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
 }
 
 // 仪表板样式

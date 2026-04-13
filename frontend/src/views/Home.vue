@@ -1,112 +1,98 @@
 <template>
   <div class="home">
-    <!-- 导航栏 -->
-    <el-header class="header">
+    <el-header class="header shell-panel">
       <div class="header-content">
         <div class="logo">
-          <h1>信大通</h1>
-          <span>智能导航系统</span>
+          <span class="display-font">XDT</span>
+          <h1 class="display-font">信达通轨迹中枢</h1>
         </div>
-        <el-menu 
-          mode="horizontal" 
-          :default-active="activeIndex"
-          class="nav-menu"
-          @select="handleMenuSelect"
-        >
-          <el-menu-item index="1">首页</el-menu-item>
-          <el-menu-item index="2">智能导航</el-menu-item>
-          <el-menu-item index="3">管理后台</el-menu-item>
+        <el-menu mode="horizontal" :default-active="activeIndex" class="nav-menu" @select="handleMenuSelect">
+          <el-menu-item index="1">总览</el-menu-item>
+          <el-menu-item index="2">导航控制台</el-menu-item>
+          <el-menu-item index="3">运维后台</el-menu-item>
         </el-menu>
       </div>
     </el-header>
 
-    <!-- 主要内容 -->
     <main class="main-content">
-      <!-- 英雄区域 -->
-      <section class="hero-section">
-        <div class="hero-background">
-          <div class="hero-overlay"></div>
-        </div>
-        <div class="hero-content">
-          <h1 class="hero-title">定义新一代高可靠性智能导航</h1>
+      <section class="hero-section shell-panel">
+        <div class="hero-left">
+          <span class="eyebrow display-font">CITY MOBILITY OS · v3.2</span>
+          <h1 class="hero-title display-font">把城市路网变成<br />可编排的实时系统</h1>
           <p class="hero-subtitle">
-            基于深度学习的智能路径规划，实时交通数据分析，为您提供最优出行方案
+            通过强化学习调度与流量孪生建模，在拥堵前完成路线重分配，提供可解释的智能路径决策。
           </p>
-          <el-button 
-            type="primary" 
-            size="large" 
-            class="cta-button"
-            @click="startNavigation"
-          >
-            开始体验
-          </el-button>
+          <div class="hero-actions">
+            <el-button type="primary" class="cta-button" @click="startNavigation">启动导航推演</el-button>
+            <button class="ghost-btn" @click="handleMenuSelect('3')">查看后台状态</button>
+          </div>
         </div>
-      </section>
-
-      <!-- 特性展示 -->
-      <section class="features-section">
-        <div class="container">
-          <h2 class="section-title">核心特性</h2>
-          <div class="features-grid">
-            <div class="feature-card">
-              <div class="feature-icon">
-                <el-icon><Check /></el-icon>
-              </div>
-              <h3>高可靠性</h3>
-              <p>基于多源数据融合的路径规划算法，确保导航结果的准确性和稳定性</p>
-            </div>
-            
-            <div class="feature-card">
-              <div class="feature-icon">
-                <el-icon><Cpu /></el-icon>
-              </div>
-              <h3>全智能化</h3>
-              <p>集成Actor-Critic深度学习模型，实时分析交通状况，动态调整最优路径</p>
-            </div>
-            
-            <div class="feature-card">
-              <div class="feature-icon">
-                <el-icon><TrendCharts /></el-icon>
-              </div>
-              <h3>高效决策</h3>
-              <p>毫秒级路径计算响应，支持大规模并发用户同时使用</p>
-            </div>
+        <div class="hero-right">
+          <div class="signal-card">
+            <span>网络通行指数</span>
+            <strong class="display-font">98.6</strong>
+            <p>较昨日 +2.4%，高峰缓行时长下降 18%</p>
+          </div>
+          <div class="signal-grid">
+            <article>
+              <em class="display-font">A1</em>
+              <strong>快速收敛</strong>
+            </article>
+            <article>
+              <em class="display-font">B4</em>
+              <strong>异常绕行</strong>
+            </article>
+            <article>
+              <em class="display-font">C2</em>
+              <strong>高可用路段</strong>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- 数据统计 -->
-      <section class="stats-section">
-        <div class="container">
-          <h2 class="section-title">实时数据</h2>
-          <div class="stats-grid">
-            <div class="stat-item">
-              <div class="stat-number">{{ formatNumber(stats.totalUsers) }}</div>
-              <div class="stat-label">活跃用户</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-number">{{ formatNumber(stats.dailyRequests) }}</div>
-              <div class="stat-label">日请求量</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-number">{{ stats.successRate }}%</div>
-              <div class="stat-label">成功率</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-number">{{ stats.avgResponseTime }}ms</div>
-              <div class="stat-label">平均响应时间</div>
-            </div>
+      <section class="features-section">
+        <h2 class="section-title display-font">核心能力矩阵</h2>
+        <div class="features-grid">
+          <div class="feature-card shell-panel">
+            <div class="feature-icon"><el-icon><Check /></el-icon></div>
+            <h3>鲁棒路径验证</h3>
+            <p>多源约束与拓扑校验同步执行，复杂路况下仍保持高可靠推荐。</p>
+          </div>
+          <div class="feature-card shell-panel">
+            <div class="feature-icon"><el-icon><Cpu /></el-icon></div>
+            <h3>强化学习调优</h3>
+            <p>Actor-Critic 策略持续在线更新，分钟级响应真实交通波动。</p>
+          </div>
+          <div class="feature-card shell-panel">
+            <div class="feature-icon"><el-icon><TrendCharts /></el-icon></div>
+            <h3>实时推演决策</h3>
+            <p>结合流量预测与拥堵热力，自动评估备选路径并生成解释报告。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-section shell-panel">
+        <h2 class="section-title display-font">运行遥测</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-number display-font">{{ formatNumber(stats.totalUsers) }}</div>
+            <div class="stat-label">活跃节点</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number display-font">{{ formatNumber(stats.dailyRequests) }}</div>
+            <div class="stat-label">今日路由请求</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number display-font">{{ stats.successRate }}%</div>
+            <div class="stat-label">规划成功率</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number display-font">{{ stats.avgResponseTime }}ms</div>
+            <div class="stat-label">平均推理时延</div>
           </div>
         </div>
       </section>
     </main>
-
-    <!-- 页脚 -->
-    <el-footer class="footer">
-      <div class="footer-content">
-        <p>&copy; 2024 信大通智能导航系统. 保留所有权利.</p>
-      </div>
-    </el-footer>
   </div>
 </template>
 
@@ -160,244 +146,296 @@ export default {
 <style scoped lang="scss">
 .home {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  padding: 20px;
 }
 
 .header {
-  background: white;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  padding: 0;
-  height: 64px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
+  position: sticky;
+  top: 20px;
+  z-index: 9;
+  height: 78px;
+  padding: 0 28px;
+  margin-bottom: 20px;
 }
 
 .header-content {
-  max-width: 1200px;
-  margin: 0 auto;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 100%;
-  padding: 0 20px;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  
-  h1 {
-    margin: 0;
-    font-size: 24px;
-    color: var(--primary-color);
-    margin-right: 8px;
-  }
-  
+  gap: 12px;
+
   span {
-    font-size: 14px;
-    color: var(--text-secondary);
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    color: #051221;
+    background: linear-gradient(135deg, var(--brand-cyan), var(--brand-violet));
+    font-weight: 700;
   }
+}
+
+.logo h1 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--text-primary);
 }
 
 .nav-menu {
   border-bottom: none;
+  background: transparent;
+}
+
+.nav-menu :deep(.el-menu-item) {
+  color: var(--text-secondary);
+  border-radius: 10px;
+  margin: 0 4px;
+  font-weight: 600;
+}
+
+.nav-menu :deep(.el-menu-item:hover) {
+  color: var(--text-primary);
+  background: rgba(132, 156, 255, 0.16);
+}
+
+.nav-menu :deep(.is-active) {
+  color: var(--text-primary) !important;
+  border-bottom: none !important;
+  background: rgba(71, 245, 255, 0.16);
 }
 
 .main-content {
-  flex: 1;
-  margin-top: 64px;
+  display: grid;
+  gap: 24px;
 }
 
 .hero-section {
-  position: relative;
-  height: 600px;
+  min-height: 560px;
+  padding: 48px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 30px;
+}
+
+.hero-left {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  overflow: hidden;
 }
 
-.hero-background {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:rgb(102,126,234);stop-opacity:1" /><stop offset="100%" style="stop-color:rgb(118,75,162);stop-opacity:1" /></linearGradient></defs><rect width="1200" height="600" fill="url(%23grad)"/><path d="M0,300 Q300,200 600,300 T1200,300 L1200,600 L0,600 Z" fill="rgba(255,255,255,0.1)"/><path d="M0,400 Q300,300 600,400 T1200,400 L1200,600 L0,600 Z" fill="rgba(255,255,255,0.05)"/></svg>');
-  background-size: cover;
-  background-position: center;
+.eyebrow {
+  color: var(--brand-cyan);
+  font-size: 13px;
+  text-transform: uppercase;
 }
 
-.hero-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
-}
-
-.hero-content {
-  position: relative;
-  text-align: center;
-  color: white;
-  z-index: 2;
-  max-width: 800px;
-  padding: 0 20px;
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
 }
 
 .hero-title {
-  font-size: 48px;
-  font-weight: bold;
-  margin-bottom: 20px;
-  line-height: 1.2;
+  margin: 14px 0;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1.08;
 }
 
 .hero-subtitle {
-  font-size: 18px;
-  margin-bottom: 40px;
-  opacity: 0.9;
+  max-width: 620px;
+  font-size: 17px;
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
+.hero-actions {
+  margin-top: 28px;
+  display: flex;
+  gap: 14px;
+}
+
 .cta-button {
-  font-size: 18px;
-  padding: 16px 40px;
-  height: auto;
+  height: 46px;
+  border-radius: 12px;
+  border: 0;
+  font-weight: 700;
+  background: linear-gradient(130deg, var(--brand-cyan), var(--brand-violet));
+}
+
+.ghost-btn {
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--border-glow);
+  color: var(--text-primary);
+  background: transparent;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signal-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glow);
+  background: linear-gradient(145deg, rgba(72, 245, 255, 0.2), rgba(141, 102, 255, 0.18));
+}
+
+.signal-card span {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.signal-card strong {
+  display: block;
+  margin: 8px 0;
+  font-size: 52px;
+}
+
+.signal-card p {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.signal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.signal-grid article {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(132, 156, 255, 0.2);
+  background: rgba(15, 23, 54, 0.6);
+}
+
+.signal-grid em {
+  color: var(--brand-pink);
+  font-style: normal;
+}
+
+.signal-grid strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
 }
 
 .features-section, .stats-section {
-  padding: 80px 20px;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
+  padding: 10px 8px;
 }
 
 .section-title {
-  text-align: center;
-  font-size: 36px;
-  margin-bottom: 60px;
-  color: var(--text-primary);
+  margin: 8px 0 22px;
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
 }
 
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 40px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .feature-card {
-  background: white;
-  padding: 40px 30px;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-  }
+  padding: 24px;
 }
 
 .feature-icon {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 20px;
-  background: linear-gradient(135deg, var(--primary-color), #667eea);
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--brand-violet), var(--brand-pink));
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  .el-icon {
-    font-size: 36px;
-    color: white;
-  }
+}
+
+.feature-icon .el-icon {
+  font-size: 28px;
+  color: #fff;
 }
 
 .feature-card h3 {
-  font-size: 24px;
-  margin-bottom: 16px;
-  color: var(--text-primary);
+  margin: 0 0 8px;
 }
 
 .feature-card p {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text-regular);
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .stats-section {
-  background: var(--background-base);
+  padding: 24px;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 40px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .stat-item {
-  text-align: center;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(13, 20, 48, 0.7);
+  border: 1px solid rgba(113, 146, 255, 0.2);
 }
 
 .stat-number {
-  font-size: 48px;
-  font-weight: bold;
-  color: var(--primary-color);
-  margin-bottom: 8px;
+  font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+  color: var(--brand-cyan);
 }
 
 .stat-label {
-  font-size: 16px;
+  margin: 0;
   color: var(--text-secondary);
 }
 
-.footer {
-  background: var(--text-primary);
-  color: white;
-  text-align: center;
-  padding: 20px;
-}
-
-.footer-content p {
-  margin: 0;
-  opacity: 0.8;
+.shell-panel {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-glow);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: blur(12px);
 }
 
 @media (max-width: 768px) {
-  .hero-title {
-    font-size: 32px;
+  .home {
+    padding: 14px;
   }
-  
-  .hero-subtitle {
-    font-size: 16px;
-  }
-  
-  .section-title {
-    font-size: 28px;
-  }
-  
-  .features-grid {
+
+  .hero-section {
     grid-template-columns: 1fr;
-    gap: 30px;
+    padding: 24px;
   }
-  
+
+  .features-grid,
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
+    grid-template-columns: 1fr;
   }
-  
-  .stat-number {
-    font-size: 36px;
+
+  .header {
+    height: auto;
+    padding: 14px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
   }
 }
 </style>

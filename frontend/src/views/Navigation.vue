@@ -72,15 +72,15 @@
             <span>Route Planning View</span>
             <strong>真实地图路线规划</strong>
           </div>
-          <button class="plain-button" @click="toggleTraffic">
-            {{ showTraffic ? '隐藏拥堵点' : '显示拥堵点' }}
-          </button>
-          <button class="plain-button edit-button" :class="{ active: editMode }" @click="toggleEditMode">
-            {{ editMode ? '关闭微调' : '手动微调' }}
-          </button>
-          <button class="plain-button" @click="copyCurrentRoute">
-            复制坐标
-          </button>
+<!--          <button class="plain-button" @click="toggleTraffic">-->
+<!--            {{ showTraffic ? '隐藏拥堵点' : '显示拥堵点' }}-->
+<!--          </button>-->
+<!--          <button class="plain-button edit-button" :class="{ active: editMode }" @click="toggleEditMode">-->
+<!--            {{ editMode ? '关闭微调' : '手动微调' }}-->
+<!--          </button>-->
+<!--          <button class="plain-button" @click="copyCurrentRoute">-->
+<!--            复制坐标-->
+<!--          </button>-->
         </div>
 
         <div class="schematic-map">
@@ -179,16 +179,16 @@ export default {
           reason: '沿南侧道路绕行，通过白石桥过河',
           detail: '从西侧入口出发后沿校内道路向南绕行，在白石桥位置过河，再接入图书馆方向，不直接跨越江安河。',
           coordinates: [
-            [103.9896, 30.5607],
-            [103.9901, 30.5596],
-            [103.9916, 30.5585],
-            [103.9937, 30.5577],
-            [103.9960, 30.5574],
-            [103.9982, 30.5577],
-            [103.9998, 30.5585],
-            [104.0008, 30.5596],
-            [104.0022, 30.5598],
-            [104.0037, 30.5595]
+              [103.9896, 30.5607],
+              [103.992274, 30.559834],
+              [103.99245, 30.558908],
+              [103.993642, 30.557392],
+              [103.995949, 30.557939],
+              [103.997689, 30.558343],
+              [103.998764, 30.55852],
+              [103.999018, 30.557695],
+              [104.00285, 30.560102],
+              [104.0037, 30.5595]
           ]
         },
         {
@@ -201,13 +201,13 @@ export default {
           detail: '贴着不高山上方与江安河北侧道路行进，经过桥位后转入东侧道路，绕行更自然，展示沿河道路规划效果。',
           coordinates: [
             [103.9896, 30.5607],
-            [103.9908, 30.5614],
-            [103.9925, 30.5619],
-            [103.9946, 30.5624],
-            [103.9968, 30.5627],
-            [103.9990, 30.5625],
-            [104.0005, 30.5616],
-            [104.0014, 30.5605],
+            [103.990698, 30.560117],
+            [103.992414, 30.55991],
+            [103.993291, 30.56176],
+            [103.995008, 30.562437],
+            [103.997911, 30.562796],
+            [103.999473, 30.562861],
+            [104.00117, 30.561165],
             [104.0037, 30.5595]
           ]
         },
@@ -220,21 +220,21 @@ export default {
           reason: '沿外圈道路绕行，避开拥堵点',
           detail: '从西侧入口向外圈绕行，再从东侧道路接近终点；路线更长，但通行冲突更少。',
           coordinates: [
-            [103.9896, 30.5607],
-            [103.9891, 30.5599],
-            [103.9888, 30.5594],
-            [103.9890, 30.5586],
-            [103.9896, 30.5576],
-            [103.9907, 30.5569],
-            [103.9920, 30.5565],
-            [103.9937, 30.5563],
-            [103.9954, 30.5562],
-            [103.9973, 30.5564],
-            [103.9989, 30.5568],
-            [104.0005, 30.5572],
-            [104.0018, 30.5579],
-            [104.0028, 30.5587],
-            [104.0037, 30.5595]
+              [103.9896, 30.5607],
+              [103.98955, 30.559905],
+              [103.990024, 30.558182],
+              [103.990346, 30.558051],
+              [103.990465, 30.557161],
+              [103.991312, 30.556183],
+              [103.993007, 30.557324],
+              [103.993915, 30.557411],
+              [103.994378, 30.556862],
+              [103.996533, 30.556015],
+              [103.998909, 30.557576],
+              [103.999034, 30.557182],
+              [103.999247, 30.557321],
+              [103.999627, 30.557257],
+              [104.003456, 30.55972]
           ]
         }
       ],
@@ -553,19 +553,23 @@ export default {
 <style scoped lang="scss">
 .route-page {
   min-height: 100vh;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--text-primary);
+  background: transparent;
+  padding: 20px;
 }
 
 .page-header {
-  height: 72px;
+  height: 78px;
   display: grid;
   grid-template-columns: 180px 1fr 180px;
   align-items: center;
   gap: 18px;
   padding: 0 28px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-xl);
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-ambient);
 }
 
 .plain-button,
@@ -581,9 +585,9 @@ export default {
   height: 38px;
   padding: 0 14px;
   border-radius: 8px;
-  color: #334155;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  color: var(--text-secondary);
+  background: rgba(129, 153, 255, 0.11);
+  border: 1px solid var(--border-glow);
 }
 
 .edit-button.active {
@@ -607,7 +611,7 @@ export default {
 
   span {
     display: block;
-    color: #2563eb;
+    color: var(--brand-cyan);
     font-size: 13px;
     font-weight: 800;
   }
@@ -626,9 +630,9 @@ export default {
   align-items: center;
   gap: 8px;
   padding: 9px 12px;
-  color: #047857;
-  background: #ecfdf5;
-  border: 1px solid #bbf7d0;
+  color: #031c18;
+  background: var(--brand-success);
+  border: 0;
   border-radius: 999px;
   font-weight: 800;
 
@@ -641,7 +645,7 @@ export default {
 }
 
 .route-layout {
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - 120px);
   display: grid;
   grid-template-columns: 340px minmax(560px, 1fr) 320px;
   gap: 18px;
@@ -658,10 +662,10 @@ export default {
 .panel-card,
 .map-board,
 .result-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-ambient);
 }
 
 .panel-card,
@@ -801,11 +805,11 @@ export default {
   position: relative;
   min-height: calc(100vh - 168px);
   overflow: hidden;
-  border-radius: 8px;
-  border: 1px solid #dbeafe;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-glow);
   background:
-    linear-gradient(rgba(248, 250, 252, 0.18), rgba(248, 250, 252, 0.18)),
-    #eef6ff;
+    linear-gradient(rgba(8, 13, 32, 0.26), rgba(8, 13, 32, 0.26)),
+    #081028;
 }
 
 .real-map {
