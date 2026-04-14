@@ -1,30 +1,56 @@
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --bg-base: #060816;
-  --bg-elevated: #0f1530;
-  --bg-card: rgba(17, 25, 53, 0.82);
-  --bg-soft: rgba(117, 141, 255, 0.08);
-  --text-primary: #f4f7ff;
-  --text-secondary: #a9b5dd;
-  --text-muted: #7d8ab5;
-  --brand-cyan: #47f5ff;
-  --brand-violet: #8d66ff;
-  --brand-pink: #f45bff;
-  --brand-success: #3df2ae;
-  --brand-warn: #ffb347;
-  --brand-danger: #ff5f8f;
-  --border-glow: rgba(113, 146, 255, 0.35);
-  --shadow-ambient: 0 22px 64px rgba(5, 8, 24, 0.48);
-  --radius-xl: 22px;
-  --radius-lg: 16px;
+  /* 核心背景色 - 极深夜空 */
+  --bg-base: #040510;
+  --bg-elevated: #080d22;
+  --bg-card: rgba(8, 12, 32, 0.88);
+  --bg-soft: rgba(90, 120, 255, 0.07);
+
+  /* 文字色 */
+  --text-primary: #f0f4ff;
+  --text-secondary: #8a9cc8;
+  --text-muted: #5c6a90;
+
+  /* 品牌色 - 极光渐变 */
+  --brand-cyan: #00e5ff;
+  --brand-violet: #7c5cff;
+  --brand-pink: #ff3ec8;
+  --brand-success: #00e676;
+  --brand-warn: #ffab40;
+  --brand-danger: #ff4d6d;
+
+  /* 边框与光晕 */
+  --border-glow: rgba(80, 120, 255, 0.3);
+  --border-soft: rgba(80, 120, 255, 0.12);
+  --glow-cyan: 0 0 24px rgba(0, 229, 255, 0.25);
+  --glow-violet: 0 0 24px rgba(124, 92, 255, 0.25);
+
+  /* 阴影 */
+  --shadow-ambient: 0 24px 72px rgba(2, 4, 16, 0.65);
+  --shadow-card: 0 8px 32px rgba(2, 4, 16, 0.5);
+  --shadow-hover: 0 16px 48px rgba(0, 229, 255, 0.12);
+
+  /* 圆角 */
+  --radius-xl: 24px;
+  --radius-lg: 18px;
   --radius-md: 12px;
-  --primary-color: #6e84ff;
-  --success-color: #3df2ae;
-  --text-regular: #b8c4ea;
-  --background-base: rgba(12, 18, 43, 0.9);
-  --background-light: #070c1f;
-  --border-light: rgba(113, 146, 255, 0.25);
+  --radius-sm: 8px;
+
+  /* Element Plus 覆盖 */
+  --primary-color: #7c5cff;
+  --success-color: #00e676;
+  --text-regular: #8a9cc8;
+  --background-base: rgba(4, 5, 16, 0.95);
+  --background-light: #040510;
+  --border-light: rgba(80, 120, 255, 0.18);
+
+  /* 动效 */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 200ms;
+  --duration-normal: 350ms;
+  --duration-slow: 600ms;
 }
 
 * {
@@ -41,17 +67,120 @@ body,
 body {
   font-family: 'Outfit', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   color: var(--text-primary);
-  background:
-    radial-gradient(circle at 0% 0%, rgba(71, 245, 255, 0.22), transparent 42%),
-    radial-gradient(circle at 90% 8%, rgba(141, 102, 255, 0.26), transparent 44%),
-    var(--bg-base);
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(0, 229, 255, 0.08), transparent 45%),
+    radial-gradient(circle at 100% 10%, rgba(124, 92, 255, 0.1), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(255, 62, 200, 0.06), transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234180ff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  overflow-x: hidden;
 }
 
 a {
   color: inherit;
+  text-decoration: none;
 }
 
+/* 全局显示字体 */
 .display-font {
-  font-family: 'Chakra Petch', 'Noto Sans SC', sans-serif;
-  letter-spacing: 0.04em;
+  font-family: 'Syne', 'Outfit', 'Noto Sans SC', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* 全局入场动画 */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(0, 229, 255, 0.3);
+  }
+}
+
+@keyframes floatBadge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(80, 120, 255, 0.05);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(80, 120, 255, 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(80, 120, 255, 0.35);
+}
+
+/* Element Plus 组件优化 */
+.el-button {
+  transition: all var(--duration-normal) var(--ease-spring);
+}
+
+.el-button:hover {
+  transform: translateY(-2px);
+}
+
+.el-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.el-card {
+  border-radius: var(--radius-lg);
+  transition: all var(--duration-normal) var(--ease-smooth);
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-glow);
+}
+
+.el-input__wrapper {
+  border-radius: var(--radius-md);
+  transition: all var(--duration-fast);
+}
+
+.el-input__wrapper:focus-within {
+  box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.25), var(--glow-violet);
+}
+
+.el-menu-item {
+  border-radius: var(--radius-md);
+  transition: all var(--duration-fast);
+}
+
+.el-table {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }

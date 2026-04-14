@@ -283,7 +283,6 @@ import {
 import VChart from 'vue-echarts'
 import { mapState, mapActions } from 'vuex'
 
-// 注册 ECharts 组件
 use([
   CanvasRenderer,
   LineChart,
@@ -370,29 +369,44 @@ export default {
       return {
         title: {
           text: '实时路况监控',
-          left: 'center'
+          left: 'center',
+          textStyle: { color: '#f0f4ff', fontWeight: '600' }
         },
         tooltip: {
-          trigger: 'axis'
+          trigger: 'axis',
+          backgroundColor: 'rgba(8, 12, 32, 0.95)',
+          borderColor: 'rgba(80, 120, 255, 0.3)',
+          textStyle: { color: '#f0f4ff' }
         },
         legend: {
           data: ['交通流量', '平均速度'],
-          bottom: 0
+          bottom: 0,
+          textStyle: { color: '#8a9cc8' }
         },
         xAxis: {
           type: 'category',
-          data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00']
+          data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+          axisLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.2)' } },
+          axisLabel: { color: '#8a9cc8' }
         },
         yAxis: [
           {
             type: 'value',
             name: '交通流量',
-            position: 'left'
+            position: 'left',
+            nameTextStyle: { color: '#8a9cc8' },
+            axisLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.2)' } },
+            axisLabel: { color: '#8a9cc8' },
+            splitLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.08)' } }
           },
           {
             type: 'value',
             name: '平均速度(km/h)',
-            position: 'right'
+            position: 'right',
+            nameTextStyle: { color: '#8a9cc8' },
+            axisLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.2)' } },
+            axisLabel: { color: '#8a9cc8' },
+            splitLine: { show: false }
           }
         ],
         series: [
@@ -400,14 +414,20 @@ export default {
             name: '交通流量',
             type: 'line',
             data: [120, 80, 450, 380, 520, 480, 200],
-            smooth: true
+            smooth: true,
+            lineStyle: { color: '#00e5ff', width: 3 },
+            itemStyle: { color: '#00e5ff' },
+            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(0, 229, 255, 0.3)' }, { offset: 1, color: 'rgba(0, 229, 255, 0)' }] } }
           },
           {
             name: '平均速度',
             type: 'line',
             yAxisIndex: 1,
             data: [65, 75, 35, 45, 30, 35, 60],
-            smooth: true
+            smooth: true,
+            lineStyle: { color: '#7c5cff', width: 3 },
+            itemStyle: { color: '#7c5cff' },
+            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(124, 92, 255, 0.2)' }, { offset: 1, color: 'rgba(124, 92, 255, 0)' }] } }
           }
         ]
       }
@@ -417,43 +437,58 @@ export default {
       return {
         title: {
           text: '交通趋势分析',
-          left: 'center'
+          left: 'center',
+          textStyle: { color: '#f0f4ff', fontWeight: '600' }
         },
         tooltip: {
-          trigger: 'axis'
+          trigger: 'axis',
+          backgroundColor: 'rgba(8, 12, 32, 0.95)',
+          borderColor: 'rgba(80, 120, 255, 0.3)',
+          textStyle: { color: '#f0f4ff' }
         },
         legend: {
           data: ['北京', '成都', '上海', '广州'],
-          bottom: 0
+          bottom: 0,
+          textStyle: { color: '#8a9cc8' }
         },
         xAxis: {
           type: 'category',
-          data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+          data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+          axisLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.2)' } },
+          axisLabel: { color: '#8a9cc8' }
         },
         yAxis: {
           type: 'value',
-          name: '交通流量'
+          name: '交通流量',
+          nameTextStyle: { color: '#8a9cc8' },
+          axisLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.2)' } },
+          axisLabel: { color: '#8a9cc8' },
+          splitLine: { lineStyle: { color: 'rgba(80, 120, 255, 0.08)' } }
         },
         series: [
           {
             name: '北京',
             type: 'bar',
-            data: [1200, 1400, 1000, 1600, 1800, 800, 600]
+            data: [1200, 1400, 1000, 1600, 1800, 800, 600],
+            itemStyle: { color: '#00e5ff', borderRadius: [6, 6, 0, 0] }
           },
           {
             name: '成都',
             type: 'bar',
-            data: [900, 1100, 800, 1200, 1400, 600, 500]
+            data: [900, 1100, 800, 1200, 1400, 600, 500],
+            itemStyle: { color: '#7c5cff', borderRadius: [6, 6, 0, 0] }
           },
           {
             name: '上海',
             type: 'bar',
-            data: [1400, 1600, 1200, 1800, 2000, 1000, 800]
+            data: [1400, 1600, 1200, 1800, 2000, 1000, 800],
+            itemStyle: { color: '#ff3ec8', borderRadius: [6, 6, 0, 0] }
           },
           {
             name: '广州',
             type: 'bar',
-            data: [1000, 1200, 900, 1400, 1600, 800, 700]
+            data: [1000, 1200, 900, 1400, 1600, 800, 700],
+            itemStyle: { color: '#00e676', borderRadius: [6, 6, 0, 0] }
           }
         ]
       }
@@ -503,17 +538,20 @@ export default {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 20px;
-  gap: 16px;
+  padding: 24px;
+  gap: 20px;
 }
 
+/* ========== 头部 ========== */
 .header {
   background: var(--bg-card);
   box-shadow: var(--shadow-ambient);
-  padding: 0 12px;
+  padding: 0 16px;
   height: 76px;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-glow);
+  backdrop-filter: blur(16px);
+  animation: fadeSlideUp var(--duration-slow) var(--ease-spring);
 }
 
 .header-content {
@@ -523,131 +561,215 @@ export default {
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 20px;
-  
+  padding: 0 24px;
+
   h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 22px;
+    font-weight: 700;
     color: var(--text-primary);
+    background: linear-gradient(135deg, var(--text-primary), var(--brand-cyan));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 }
 
 .user-info {
   display: flex;
   align-items: center;
-  gap: 8px;
-  
+  gap: 10px;
+
   span {
-    color: var(--text-regular);
+    color: var(--text-secondary);
+    font-weight: 500;
   }
 }
 
+/* ========== 主布局 ========== */
 .admin-layout {
   flex: 1;
   display: flex;
-  overflow: hidden;
+  gap: 20px;
+  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) 0.1s both;
 }
 
+/* ========== 侧边栏 ========== */
 .sidebar {
-  width: 200px;
+  width: 220px;
   background: var(--bg-card);
   border: 1px solid var(--border-glow);
-  border-radius: var(--radius-lg);
-  margin-right: 14px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  backdrop-filter: blur(16px);
 }
 
 .sidebar-menu {
   border-right: none;
   height: 100%;
+  padding: 16px 12px;
+  background: transparent;
+
+  :deep(.el-menu-item) {
+    border-radius: var(--radius-md);
+    margin-bottom: 6px;
+    height: 48px;
+    line-height: 48px;
+    color: var(--text-secondary);
+    transition: all var(--duration-normal) var(--ease-spring);
+
+    &:hover {
+      background: rgba(124, 92, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    &.is-active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(124, 92, 255, 0.15));
+      color: var(--brand-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.2);
+
+      .el-icon {
+        color: var(--brand-cyan);
+      }
+    }
+
+    .el-icon {
+      margin-right: 10px;
+      font-size: 18px;
+      transition: color var(--duration-fast);
+    }
+  }
 }
 
+/* ========== 主内容区 ========== */
 .main-content {
   flex: 1;
-  padding: 20px;
+  padding: 24px;
   overflow-y: auto;
   background: var(--bg-card);
   border: 1px solid var(--border-glow);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: blur(16px);
 }
 
-// 仪表板样式
+/* ========== 欢迎卡片 ========== */
 .welcome-card {
-  margin-bottom: 20px;
-  
-  .el-card__body {
+  margin-bottom: 24px;
+
+  :deep(.el-card__body) {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 24px;
   }
 }
 
-.welcome-content h1 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  color: var(--text-primary);
+.welcome-content {
+  h1 {
+    margin: 0 0 8px 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
 }
 
-.welcome-content p {
-  margin: 0;
-  color: var(--text-regular);
+.welcome-status {
+  :deep(.el-tag) {
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: none;
+  }
 }
 
+/* ========== 统计卡片 ========== */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
-  .stat-content {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  
-  .stat-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-    &.success {
-      background: rgba(103, 194, 58, 0.1);
-      color: var(--success-color);
-    }
-    
-    .el-icon {
-      font-size: 24px;
-    }
-  }
-  
-  .stat-number {
-    font-size: 32px;
-    font-weight: bold;
-    color: var(--primary-color);
-  }
-  
-  .stat-percentage {
-    font-size: 32px;
-    font-weight: bold;
-    color: var(--success-color);
-  }
-  
-  .stat-label {
-    font-size: 14px;
-    color: var(--text-secondary);
-    margin-top: 4px;
+  :deep(.el-card__body) {
+    padding: 24px;
   }
 }
 
+.stat-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.stat-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &.success {
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.15), rgba(0, 229, 255, 0.1));
+    color: var(--brand-success);
+  }
+
+  .el-icon {
+    font-size: 28px;
+  }
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-family: 'Syne', sans-serif;
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--brand-cyan);
+  font-family: 'Syne', sans-serif;
+  text-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
+}
+
+.stat-percentage {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--brand-success);
+  font-family: 'Syne', sans-serif;
+  text-shadow: 0 0 30px rgba(0, 230, 118, 0.4);
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ========== 城市数据 ========== */
 .city-data-section {
-  margin-bottom: 20px;
-  
+  margin-bottom: 24px;
+
   h3 {
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+    font-size: 20px;
+    font-weight: 700;
     color: var(--text-primary);
   }
 }
@@ -659,52 +781,86 @@ export default {
 }
 
 .city-card {
-  .city-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    
-    h4 {
-      margin: 0;
-      color: var(--text-primary);
-    }
+  :deep(.el-card__body) {
+    padding: 22px;
   }
-  
-  .city-metrics {
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.city-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+}
+
+.city-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .metric {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    
-    .metric {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .metric-label {
-        color: var(--text-regular);
-        font-size: 14px;
-      }
-      
-      .metric-value {
-        font-weight: bold;
-        color: var(--text-primary);
-      }
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: rgba(8, 12, 32, 0.6);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    transition: all var(--duration-normal);
+
+    &:hover {
+      background: rgba(124, 92, 255, 0.08);
+      border-color: rgba(124, 92, 255, 0.2);
+    }
+
+    .metric-label {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .metric-value {
+      font-weight: 700;
+      color: var(--brand-cyan);
+      font-size: 15px;
     }
   }
 }
 
+/* ========== 图表 ========== */
 .chart-card {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+
+  :deep(.el-card__header) {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  :deep(.el-card__body) {
+    padding: 22px;
+  }
 }
 
 .chart-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  
+
   h3 {
     margin: 0;
+    font-size: 18px;
+    font-weight: 700;
     color: var(--text-primary);
   }
 }
@@ -718,7 +874,7 @@ export default {
   width: 100%;
 }
 
-// 统计页面样式
+/* ========== 统计数据 ========== */
 .stats-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -726,68 +882,220 @@ export default {
 }
 
 .stats-card {
-  .efficiency-stats, .activity-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    
-    .efficiency-item, .activity-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px;
-      background: var(--background-base);
-      border-radius: 8px;
-      
-      .label {
-        color: var(--text-regular);
-      }
-      
-      .value {
-        font-weight: bold;
-        color: var(--primary-color);
-      }
-    }
+  :deep(.el-card__header) {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border-soft);
   }
-}
 
-// 用户管理样式
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  
+  :deep(.el-card__body) {
+    padding: 20px;
+  }
+
   h3 {
     margin: 0;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--text-primary);
   }
 }
 
-// 系统设置样式
+.efficiency-stats,
+.activity-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.efficiency-item,
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: rgba(8, 12, 32, 0.6);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+  transition: all var(--duration-normal);
+
+  &:hover {
+    background: rgba(124, 92, 255, 0.08);
+    border-color: rgba(124, 92, 255, 0.2);
+    transform: translateX(4px);
+  }
+
+  .label {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .value {
+    font-weight: 700;
+    color: var(--brand-cyan);
+    font-size: 15px;
+  }
+}
+
+/* ========== 用户管理 ========== */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+}
+
+:deep(.el-table) {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(8, 12, 32, 0.8);
+  --el-table-row-hover-bg-color: rgba(124, 92, 255, 0.08);
+  --el-table-border-color: var(--border-soft);
+  --el-table-text-color: var(--text-primary);
+  --el-table-header-text-color: var(--text-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+
+  th.el-table__cell {
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  td.el-table__cell {
+    font-size: 14px;
+  }
+
+  .el-button {
+    border-radius: var(--radius-sm);
+  }
+
+  .el-button--small {
+    padding: 8px 14px;
+  }
+}
+
+/* ========== 系统设置 ========== */
 .system {
   max-width: 600px;
+
+  :deep(.el-card__header) {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  :deep(.el-card__body) {
+    padding: 24px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+}
+
+:deep(.el-form-item__label) {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+:deep(.el-input__wrapper) {
+  background: rgba(8, 12, 32, 0.8);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: all var(--duration-fast);
+
+  &:hover {
+    border-color: rgba(124, 92, 255, 0.3);
+  }
+
+  &.is-focus {
+    border-color: var(--brand-violet);
+    box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.15), var(--glow-violet);
+  }
+}
+
+:deep(.el-input-number) {
+  .el-input__wrapper {
+    width: 120px;
+  }
+}
+
+:deep(.el-button--primary) {
+  background: linear-gradient(135deg, var(--brand-cyan), var(--brand-violet));
+  border: none;
+  box-shadow: 0 6px 24px rgba(0, 229, 255, 0.25);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  transition: all var(--duration-normal) var(--ease-spring);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 36px rgba(0, 229, 255, 0.4);
+  }
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 1024px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
+  .admin {
+    padding: 16px;
+  }
+
   .admin-layout {
     flex-direction: column;
   }
-  
+
   .sidebar {
     width: 100%;
     height: auto;
   }
-  
+
+  .sidebar-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+
+    :deep(.el-menu-item) {
+      flex: 1;
+      min-width: 100px;
+      margin-bottom: 0;
+      text-align: center;
+
+      .el-icon {
+        margin-right: 6px;
+      }
+    }
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+
   .stats-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .city-grid {
     grid-template-columns: 1fr;
   }
-  
-  .stats-row {
-    grid-template-columns: 1fr;
+
+  .welcome-card :deep(.el-card__body) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 }
 </style>
