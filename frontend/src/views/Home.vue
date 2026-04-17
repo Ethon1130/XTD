@@ -2,95 +2,97 @@
   <div class="home">
     <el-header class="header shell-panel">
       <div class="header-content">
-        <div class="logo">
-          <span class="display-font">XDT</span>
+        <div class="logo" role="banner">
+          <span class="display-font" aria-hidden="true">XDT</span>
           <h1 class="display-font">信达通轨迹中枢</h1>
         </div>
-        <el-menu mode="horizontal" :default-active="activeIndex" class="nav-menu" @select="handleMenuSelect">
-          <el-menu-item index="1">总览</el-menu-item>
-          <el-menu-item index="2">导航控制台</el-menu-item>
-          <el-menu-item index="3">运维后台</el-menu-item>
-        </el-menu>
+        <nav role="navigation" aria-label="主导航">
+          <el-menu mode="horizontal" :default-active="activeIndex" class="nav-menu" @select="handleMenuSelect">
+            <el-menu-item index="1" role="menuitem">总览</el-menu-item>
+            <el-menu-item index="2" role="menuitem">导航控制台</el-menu-item>
+            <el-menu-item index="3" role="menuitem">运维后台</el-menu-item>
+          </el-menu>
+        </nav>
       </div>
     </el-header>
 
-    <main class="main-content">
-      <section class="hero-section shell-panel">
+    <main class="main-content" role="main">
+      <section class="hero-section shell-panel" aria-labelledby="hero-title">
         <div class="hero-left">
-          <span class="eyebrow display-font">CITY MOBILITY OS · v3.2</span>
-          <h1 class="hero-title display-font">把城市路网变成<br />可编排的实时系统</h1>
+          <span class="eyebrow display-font" aria-label="系统版本">CITY MOBILITY OS · v3.2</span>
+          <h1 id="hero-title" class="hero-title display-font">把城市路网变成<br />可编排的实时系统</h1>
           <p class="hero-subtitle">
             通过强化学习调度与流量孪生建模，在拥堵前完成路线重分配，提供可解释的智能路径决策。
           </p>
-          <div class="hero-actions">
-            <el-button type="primary" class="cta-button" @click="startNavigation">启动导航推演</el-button>
-            <button class="ghost-btn" @click="handleMenuSelect('3')">查看后台状态</button>
+          <div class="hero-actions" role="group" aria-label="主要操作">
+            <el-button type="primary" class="cta-button" @click="startNavigation" aria-label="启动导航推演功能">启动导航推演</el-button>
+            <button class="ghost-btn" @click="handleMenuSelect('3')" aria-label="查看后台状态">查看后台状态</button>
           </div>
         </div>
         <div class="hero-right">
-          <div class="signal-card">
+          <article class="signal-card" aria-label="网络通行指数">
             <span>网络通行指数</span>
-            <strong class="display-font">98.6</strong>
+            <strong class="display-font" aria-label="当前指数 98.6">98.6</strong>
             <p>较昨日 +2.4%，高峰缓行时长下降 18%</p>
-          </div>
-          <div class="signal-grid">
-            <article>
-              <em class="display-font">A1</em>
+          </article>
+          <div class="signal-grid" role="list" aria-label="路段状态列表">
+            <article role="listitem">
+              <em class="display-font" aria-hidden="true">A1</em>
               <strong>快速收敛</strong>
             </article>
-            <article>
-              <em class="display-font">B4</em>
+            <article role="listitem">
+              <em class="display-font" aria-hidden="true">B4</em>
               <strong>异常绕行</strong>
             </article>
-            <article>
-              <em class="display-font">C2</em>
+            <article role="listitem">
+              <em class="display-font" aria-hidden="true">C2</em>
               <strong>高可用路段</strong>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="features-section">
-        <h2 class="section-title display-font">核心能力矩阵</h2>
-        <div class="features-grid">
-          <div class="feature-card shell-panel">
-            <div class="feature-icon"><el-icon><Check /></el-icon></div>
+      <section class="features-section" aria-labelledby="features-title">
+        <h2 id="features-title" class="section-title display-font">核心能力矩阵</h2>
+        <div class="features-grid" role="list">
+          <div class="feature-card shell-panel" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><el-icon><Check /></el-icon></div>
             <h3>鲁棒路径验证</h3>
             <p>多源约束与拓扑校验同步执行，复杂路况下仍保持高可靠推荐。</p>
           </div>
-          <div class="feature-card shell-panel">
-            <div class="feature-icon"><el-icon><Cpu /></el-icon></div>
+          <div class="feature-card shell-panel" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><el-icon><Cpu /></el-icon></div>
             <h3>强化学习调优</h3>
             <p>Actor-Critic 策略持续在线更新，分钟级响应真实交通波动。</p>
           </div>
-          <div class="feature-card shell-panel">
-            <div class="feature-icon"><el-icon><TrendCharts /></el-icon></div>
+          <div class="feature-card shell-panel" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><el-icon><TrendCharts /></el-icon></div>
             <h3>实时推演决策</h3>
             <p>结合流量预测与拥堵热力，自动评估备选路径并生成解释报告。</p>
           </div>
         </div>
       </section>
 
-      <section class="stats-section shell-panel">
-        <h2 class="section-title display-font">运行遥测</h2>
-        <div class="stats-grid">
+      <section class="stats-section shell-panel" aria-labelledby="stats-title">
+        <h2 id="stats-title" class="section-title display-font">运行遥测</h2>
+        <dl class="stats-grid">
           <div class="stat-item">
-            <div class="stat-number display-font">{{ formatNumber(stats.totalUsers) }}</div>
-            <div class="stat-label">活跃节点</div>
+            <dt class="stat-number display-font">{{ formatNumber(stats.totalUsers) }}</dt>
+            <dd class="stat-label">活跃节点</dd>
           </div>
           <div class="stat-item">
-            <div class="stat-number display-font">{{ formatNumber(stats.dailyRequests) }}</div>
-            <div class="stat-label">今日路由请求</div>
+            <dt class="stat-number display-font">{{ formatNumber(stats.dailyRequests) }}</dt>
+            <dd class="stat-label">今日路由请求</dd>
           </div>
           <div class="stat-item">
-            <div class="stat-number display-font">{{ stats.successRate }}%</div>
-            <div class="stat-label">规划成功率</div>
+            <dt class="stat-number display-font">{{ stats.successRate }}%</dt>
+            <dd class="stat-label">规划成功率</dd>
           </div>
           <div class="stat-item">
-            <div class="stat-number display-font">{{ stats.avgResponseTime }}ms</div>
-            <div class="stat-label">平均推理时延</div>
+            <dt class="stat-number display-font">{{ stats.avgResponseTime }}ms</dt>
+            <dd class="stat-label">平均推理时延</dd>
           </div>
-        </div>
+        </dl>
       </section>
     </main>
   </div>
@@ -157,7 +159,7 @@ export default {
   height: 76px;
   padding: 0 28px;
   margin-bottom: 24px;
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring);
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart);
 }
 
 .header-content {
@@ -177,16 +179,15 @@ export default {
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: 12px;
-    color: #040510;
-    background: linear-gradient(135deg, var(--brand-cyan), var(--brand-violet));
+    border-radius: 10px;
+    color: #ffffff;
+    background: var(--brand-primary);
     font-weight: 800;
-    box-shadow: var(--glow-cyan);
-    transition: all var(--duration-normal) var(--ease-spring);
+    transition: all var(--duration-normal) var(--ease-out-quart);
 
     &:hover {
-      transform: rotate(8deg) scale(1.05);
-      box-shadow: 0 0 36px rgba(0, 229, 255, 0.4);
+      transform: rotate(6deg) scale(1.05);
+      filter: brightness(1.15);
     }
   }
 }
@@ -213,15 +214,19 @@ export default {
 
 .nav-menu :deep(.el-menu-item:hover) {
   color: var(--text-primary);
-  background: rgba(124, 92, 255, 0.15);
+  background: rgba(59, 130, 246, 0.1);
   transform: translateY(-1px);
 }
 
+.nav-menu :deep(.el-menu-item:focus-visible) {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
 .nav-menu :deep(.is-active) {
-  color: var(--brand-cyan) !important;
+  color: var(--brand-primary) !important;
   border-bottom: none !important;
-  background: rgba(0, 229, 255, 0.12);
-  text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+  background: rgba(59, 130, 246, 0.12);
 }
 
 /* ========== 主内容区 ========== */
@@ -256,24 +261,24 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) 0.1s both;
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart) 0.1s both;
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--brand-cyan);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
 
   &::before {
     content: '';
-    width: 32px;
+    width: 24px;
     height: 2px;
-    background: linear-gradient(90deg, var(--brand-cyan), transparent);
+    background: var(--brand-primary);
     border-radius: 1px;
   }
 }
@@ -283,10 +288,7 @@ export default {
   font-size: clamp(2.2rem, 4.5vw, 3.8rem);
   line-height: 1.08;
   font-weight: 800;
-  background: linear-gradient(135deg, var(--text-primary) 0%, var(--brand-cyan) 50%, var(--brand-violet) 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text-primary);
 }
 
 .hero-subtitle {
@@ -306,26 +308,31 @@ export default {
 .cta-button {
   height: 50px;
   padding: 0 32px;
-  border-radius: 14px;
-  border: 0;
+  border-radius: 10px;
+  border: none;
   font-weight: 700;
   font-size: 15px;
-  background: linear-gradient(135deg, var(--brand-cyan), var(--brand-violet));
-  box-shadow: 0 8px 32px rgba(0, 229, 255, 0.25);
-  transition: all var(--duration-normal) var(--ease-spring);
+  background: var(--brand-primary);
+  color: #ffffff;
+  transition: all var(--duration-normal) var(--ease-out-quart);
 
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 16px 48px rgba(0, 229, 255, 0.35);
+    filter: brightness(1.1);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+  }
+
+  &:active {
+    transform: translateY(-1px) scale(0.98);
   }
 }
 
 .ghost-btn {
   height: 50px;
-  border-radius: 14px;
-  border: 1.5px solid var(--border-glow);
+  border-radius: 10px;
+  border: 1.5px solid var(--border-accent);
   color: var(--text-primary);
-  background: rgba(124, 92, 255, 0.08);
+  background: transparent;
   padding: 0 28px;
   font: inherit;
   font-weight: 600;
@@ -334,10 +341,9 @@ export default {
   transition: all var(--duration-normal) var(--ease-smooth);
 
   &:hover {
-    background: rgba(124, 92, 255, 0.18);
-    border-color: var(--brand-violet);
+    background: rgba(59, 130, 246, 0.08);
+    border-color: var(--brand-primary);
     transform: translateY(-2px);
-    box-shadow: var(--glow-violet);
   }
 
   &:active {
@@ -350,52 +356,38 @@ export default {
   flex-direction: column;
   justify-content: center;
   gap: 18px;
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) 0.2s both;
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart) 0.2s both;
 }
 
 .signal-card {
-  padding: 24px;
+  padding: 28px;
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-glow);
-  background: linear-gradient(145deg, rgba(0, 229, 255, 0.08), rgba(124, 92, 255, 0.1));
+  border: 1px solid var(--border-accent);
+  background: rgba(10, 15, 26, 0.9);
   backdrop-filter: blur(16px);
   position: relative;
   overflow: hidden;
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--brand-cyan), transparent);
-    opacity: 0.6;
-  }
-
   span {
     display: block;
     color: var(--text-secondary);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 12px;
+    font-weight: 600;
     letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   strong {
     display: block;
-    margin: 10px 0 8px;
-    font-size: 56px;
+    margin: 12px 0 10px;
+    font-size: 52px;
     font-weight: 800;
-    background: linear-gradient(135deg, var(--brand-cyan), var(--brand-violet));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 60px rgba(0, 229, 255, 0.3);
+    color: var(--brand-primary);
   }
 
   p {
     margin: 0;
-    color: var(--text-primary);
+    color: var(--text-secondary);
     font-size: 14px;
     font-weight: 500;
   }
@@ -410,19 +402,19 @@ export default {
 .signal-grid article {
   padding: 16px;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-soft);
-  background: rgba(8, 12, 32, 0.6);
+  border: 1px solid var(--border-subtle);
+  background: rgba(10, 15, 26, 0.6);
   backdrop-filter: blur(12px);
-  transition: all var(--duration-normal) var(--ease-spring);
+  transition: all var(--duration-normal) var(--ease-out-quart);
 
   &:hover {
     transform: translateY(-4px);
-    border-color: rgba(124, 92, 255, 0.3);
+    border-color: rgba(59, 130, 246, 0.3);
     box-shadow: var(--shadow-hover);
   }
 
   em {
-    color: var(--brand-pink);
+    color: var(--brand-secondary);
     font-style: normal;
     font-size: 22px;
     font-weight: 800;
@@ -447,7 +439,7 @@ export default {
   margin: 8px 0 28px;
   font-size: clamp(1.6rem, 3vw, 2.4rem);
   font-weight: 700;
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) 0.3s both;
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart) 0.3s both;
 }
 
 .features-grid {
@@ -460,50 +452,34 @@ export default {
   padding: 28px;
   position: relative;
   overflow: hidden;
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) calc(0.35s + 0.1s * var(--i, 0)) both;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--brand-cyan), var(--brand-violet));
-    opacity: 0;
-    transition: opacity var(--duration-normal);
-  }
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart) calc(0.35s + 0.1s * var(--i, 0)) both;
 
   &:hover {
     transform: translateY(-6px);
-
-    &::before {
-      opacity: 1;
-    }
+    border-color: var(--border-accent);
   }
 }
 
 .feature-icon {
-  width: 60px;
-  height: 60px;
-  margin-bottom: 18px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, var(--brand-violet), var(--brand-pink));
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: var(--brand-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.3);
-  transition: all var(--duration-normal) var(--ease-spring);
+  transition: all var(--duration-normal) var(--ease-out-quart);
+}
 
-  .feature-card:hover & {
-    transform: rotate(6deg) scale(1.08);
-    box-shadow: 0 12px 36px rgba(124, 92, 255, 0.4);
-  }
+.feature-card:hover .feature-icon {
+  transform: scale(1.08);
+  filter: brightness(1.1);
 }
 
 .feature-icon .el-icon {
-  font-size: 30px;
-  color: #fff;
+  font-size: 28px;
+  color: #ffffff;
 }
 
 .feature-card h3 {
@@ -537,8 +513,8 @@ export default {
   background: rgba(8, 12, 32, 0.7);
   border: 1px solid var(--border-soft);
   text-align: center;
-  transition: all var(--duration-normal) var(--ease-spring);
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) calc(0.5s + 0.1s * var(--i, 0)) both;
+  transition: all var(--duration-normal) var(--ease-out-quart);
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart) calc(0.5s + 0.1s * var(--i, 0)) both;
 
   &:hover {
     transform: translateY(-4px);
@@ -550,8 +526,7 @@ export default {
 .stat-number {
   font-size: clamp(1.8rem, 2.5vw, 2.4rem);
   font-weight: 800;
-  color: var(--brand-cyan);
-  text-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
+  color: var(--brand-primary);
 }
 
 .stat-label {
@@ -561,10 +536,15 @@ export default {
   font-weight: 500;
 }
 
+dt.stat-number,
+dd.stat-label {
+  display: block;
+}
+
 /* ========== 玻璃面板基础样式 ========== */
 .shell-panel {
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-glow);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   box-shadow: var(--shadow-ambient);
   backdrop-filter: blur(16px);

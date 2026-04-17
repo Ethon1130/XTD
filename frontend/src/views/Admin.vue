@@ -1,17 +1,17 @@
 <template>
   <div class="admin">
     <!-- 导航栏 -->
-    <el-header class="header">
+    <el-header class="header" role="banner">
       <div class="header-content">
         <div class="logo">
-          <el-button @click="goHome" text>
+          <el-button @click="goHome" text aria-label="返回首页">
             <el-icon><ArrowLeft /></el-icon>
             返回首页
           </el-button>
         </div>
-        <h2>管理后台</h2>
-        <div class="user-info">
-          <el-avatar :size="32" icon="UserFilled" />
+        <h1>管理后台</h1>
+        <div class="user-info" role="complementary" aria-label="用户信息">
+          <el-avatar :size="32" icon="UserFilled" aria-hidden="true" />
           <span>管理员</span>
         </div>
       </div>
@@ -19,33 +19,35 @@
 
     <div class="admin-layout">
       <!-- 侧边栏 -->
-      <aside class="sidebar">
-        <el-menu 
-          :default-active="activeMenu" 
-          class="sidebar-menu"
-          @select="handleMenuSelect"
-        >
-          <el-menu-item index="dashboard">
-            <el-icon><Monitor /></el-icon>
-            <span>仪表板</span>
-          </el-menu-item>
-          <el-menu-item index="statistics">
-            <el-icon><TrendCharts /></el-icon>
-            <span>数据统计</span>
-          </el-menu-item>
-          <el-menu-item index="users">
-            <el-icon><User /></el-icon>
-            <span>用户管理</span>
-          </el-menu-item>
-          <el-menu-item index="system">
-            <el-icon><Setting /></el-icon>
-            <span>系统设置</span>
-          </el-menu-item>
-        </el-menu>
+      <aside class="sidebar" role="complementary" aria-label="管理菜单">
+        <nav role="navigation" aria-label="后台导航">
+          <el-menu
+            :default-active="activeMenu"
+            class="sidebar-menu"
+            @select="handleMenuSelect"
+          >
+            <el-menu-item index="dashboard">
+              <el-icon><Monitor /></el-icon>
+              <span>仪表板</span>
+            </el-menu-item>
+            <el-menu-item index="statistics">
+              <el-icon><TrendCharts /></el-icon>
+              <span>数据统计</span>
+            </el-menu-item>
+            <el-menu-item index="users">
+              <el-icon><User /></el-icon>
+              <span>用户管理</span>
+            </el-menu-item>
+            <el-menu-item index="system">
+              <el-icon><Setting /></el-icon>
+              <span>系统设置</span>
+            </el-menu-item>
+          </el-menu>
+        </nav>
       </aside>
 
       <!-- 主内容区 -->
-      <main class="main-content">
+      <main class="main-content" role="main" aria-label="管理后台主内容">
         <!-- 仪表板 -->
         <div v-if="activeMenu === 'dashboard'" class="dashboard">
           <!-- 欢迎信息 -->
@@ -417,7 +419,7 @@ export default {
             smooth: true,
             lineStyle: { color: '#00e5ff', width: 3 },
             itemStyle: { color: '#00e5ff' },
-            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(0, 229, 255, 0.3)' }, { offset: 1, color: 'rgba(0, 229, 255, 0)' }] } }
+            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(59, 130, 246, 0.3)' }, { offset: 1, color: 'rgba(59, 130, 246, 0)' }] } }
           },
           {
             name: '平均速度',
@@ -427,7 +429,7 @@ export default {
             smooth: true,
             lineStyle: { color: '#7c5cff', width: 3 },
             itemStyle: { color: '#7c5cff' },
-            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(124, 92, 255, 0.2)' }, { offset: 1, color: 'rgba(124, 92, 255, 0)' }] } }
+            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(59, 130, 246, 0.2)' }, { offset: 1, color: 'rgba(59, 130, 246, 0)' }] } }
           }
         ]
       }
@@ -549,9 +551,9 @@ export default {
   padding: 0 16px;
   height: 76px;
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-glow);
+  border: 1px solid var(--border-accent);
   backdrop-filter: blur(16px);
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring);
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart);
 }
 
 .header-content {
@@ -563,15 +565,11 @@ export default {
   height: 100%;
   padding: 0 24px;
 
-  h2 {
+  h1 {
     margin: 0;
     font-size: 22px;
     font-weight: 700;
-    color: var(--text-primary);
-    background: linear-gradient(135deg, var(--text-primary), var(--brand-cyan));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--brand-primary);
   }
 }
 
@@ -591,14 +589,14 @@ export default {
   flex: 1;
   display: flex;
   gap: 20px;
-  animation: fadeSlideUp var(--duration-slow) var(--ease-spring) 0.1s both;
+  animation: fadeSlideUp var(--duration-slow) var(--ease-out-quart) 0.1s both;
 }
 
 /* ========== 侧边栏 ========== */
 .sidebar {
   width: 220px;
   background: var(--bg-card);
-  border: 1px solid var(--border-glow);
+  border: 1px solid var(--border-accent);
   border-radius: var(--radius-xl);
   overflow: hidden;
   backdrop-filter: blur(16px);
@@ -616,20 +614,25 @@ export default {
     height: 48px;
     line-height: 48px;
     color: var(--text-secondary);
-    transition: all var(--duration-normal) var(--ease-spring);
+    transition: all var(--duration-normal) var(--ease-out-quart);
 
     &:hover {
-      background: rgba(124, 92, 255, 0.12);
+      background: rgba(59, 130, 246, 0.12);
       color: var(--text-primary);
     }
 
+    &:focus-visible {
+      outline: 2px solid var(--brand-primary);
+      outline-offset: -2px;
+    }
+
     &.is-active {
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(124, 92, 255, 0.15));
-      color: var(--brand-cyan);
-      border: 1px solid rgba(0, 229, 255, 0.2);
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--brand-primary);
+      border: 1px solid rgba(59, 130, 246, 0.2);
 
       .el-icon {
-        color: var(--brand-cyan);
+        color: var(--brand-primary);
       }
     }
 
@@ -647,7 +650,7 @@ export default {
   padding: 24px;
   overflow-y: auto;
   background: var(--bg-card);
-  border: 1px solid var(--border-glow);
+  border: 1px solid var(--border-accent);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-ambient);
   backdrop-filter: blur(16px);
@@ -719,7 +722,7 @@ export default {
   flex-shrink: 0;
 
   &.success {
-    background: linear-gradient(135deg, rgba(0, 230, 118, 0.15), rgba(0, 229, 255, 0.1));
+    background: rgba(0, 230, 118, 0.15);
     color: var(--brand-success);
   }
 
@@ -742,9 +745,8 @@ export default {
 .stat-number {
   font-size: 32px;
   font-weight: 800;
-  color: var(--brand-cyan);
+  color: var(--brand-primary);
   font-family: 'Syne', sans-serif;
-  text-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
 }
 
 .stat-percentage {
@@ -752,7 +754,6 @@ export default {
   font-weight: 800;
   color: var(--brand-success);
   font-family: 'Syne', sans-serif;
-  text-shadow: 0 0 30px rgba(0, 230, 118, 0.4);
 }
 
 .stat-label {
@@ -816,12 +817,12 @@ export default {
     padding: 12px 14px;
     background: rgba(8, 12, 32, 0.6);
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-soft);
+    border: 1px solid var(--border-subtle);
     transition: all var(--duration-normal);
 
     &:hover {
-      background: rgba(124, 92, 255, 0.08);
-      border-color: rgba(124, 92, 255, 0.2);
+      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(59, 130, 246, 0.2);
     }
 
     .metric-label {
@@ -832,7 +833,7 @@ export default {
 
     .metric-value {
       font-weight: 700;
-      color: var(--brand-cyan);
+      color: var(--brand-primary);
       font-size: 15px;
     }
   }
@@ -844,7 +845,7 @@ export default {
 
   :deep(.el-card__header) {
     padding: 18px 22px;
-    border-bottom: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   :deep(.el-card__body) {
@@ -884,7 +885,7 @@ export default {
 .stats-card {
   :deep(.el-card__header) {
     padding: 16px 22px;
-    border-bottom: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   :deep(.el-card__body) {
@@ -914,12 +915,12 @@ export default {
   padding: 14px 16px;
   background: rgba(8, 12, 32, 0.6);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border-subtle);
   transition: all var(--duration-normal);
 
   &:hover {
-    background: rgba(124, 92, 255, 0.08);
-    border-color: rgba(124, 92, 255, 0.2);
+    background: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.2);
     transform: translateX(4px);
   }
 
@@ -930,7 +931,7 @@ export default {
 
   .value {
     font-weight: 700;
-    color: var(--brand-cyan);
+    color: var(--brand-primary);
     font-size: 15px;
   }
 }
@@ -953,8 +954,8 @@ export default {
   --el-table-bg-color: transparent;
   --el-table-tr-bg-color: transparent;
   --el-table-header-bg-color: rgba(8, 12, 32, 0.8);
-  --el-table-row-hover-bg-color: rgba(124, 92, 255, 0.08);
-  --el-table-border-color: var(--border-soft);
+  --el-table-row-hover-bg-color: rgba(59, 130, 246, 0.08);
+  --el-table-border-color: var(--border-subtle);
   --el-table-text-color: var(--text-primary);
   --el-table-header-text-color: var(--text-secondary);
   border-radius: var(--radius-lg);
@@ -984,7 +985,7 @@ export default {
 
   :deep(.el-card__header) {
     padding: 18px 22px;
-    border-bottom: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   :deep(.el-card__body) {
@@ -1006,18 +1007,18 @@ export default {
 
 :deep(.el-input__wrapper) {
   background: rgba(8, 12, 32, 0.8);
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: none;
   transition: all var(--duration-fast);
 
   &:hover {
-    border-color: rgba(124, 92, 255, 0.3);
+    border-color: rgba(59, 130, 246, 0.3);
   }
 
   &.is-focus {
-    border-color: var(--brand-violet);
-    box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.15), var(--glow-violet);
+    border-color: var(--brand-secondary);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15), var(--glow-primary);
   }
 }
 
@@ -1028,16 +1029,18 @@ export default {
 }
 
 :deep(.el-button--primary) {
-  background: linear-gradient(135deg, var(--brand-cyan), var(--brand-violet));
+  background: var(--brand-secondary);
   border: none;
-  box-shadow: 0 6px 24px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
   font-weight: 600;
   border-radius: var(--radius-md);
-  transition: all var(--duration-normal) var(--ease-spring);
+  transition: all var(--duration-normal) var(--ease-out-quart);
+  color: #ffffff;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 36px rgba(0, 229, 255, 0.4);
+    filter: brightness(1.1);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
   }
 }
 
