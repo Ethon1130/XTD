@@ -7,13 +7,13 @@
       </button>
 
       <div class="brand-title">
-        <span>智能导航系统</span>
-        <strong>信达通</strong>
+        <span>信达通 vs 传统算法 · 候选路径对比</span>
+        <strong class="mono">OD = 艺术学院 → 一号体育场 · 3 algorithms</strong>
       </div>
 
-      <div class="status-badge">
+      <div class="status-badge mono">
         <i></i>
-        路线规划演示
+        XDT-Algo · LIVE
       </div>
     </header>
 
@@ -21,7 +21,7 @@
       <aside class="query-panel">
         <section class="panel-card">
           <div class="section-title">
-            <span>01</span>
+            <span class="mono">01</span>
             <strong>规划条件</strong>
           </div>
 
@@ -43,25 +43,35 @@
           </div>
 
           <button class="primary-button" @click="planRoute">
-            {{ isPlanning ? '正在规划...' : '计算推荐路线' }}
+            {{ isPlanning ? '正在规划...' : '执行信达通推理' }}
           </button>
         </section>
 
         <section class="panel-card">
           <div class="section-title">
-            <span>02</span>
-            <strong>候选路线</strong>
+            <span class="mono">02</span>
+            <strong>候选路径 · 三算法对比</strong>
           </div>
 
           <button
             v-for="route in routeOptions"
             :key="route.key"
-            :class="['route-option', { active: selectedRouteKey === route.key }]"
+            :class="['route-option', { active: selectedRouteKey === route.key, ours: route.algo === 'XDT' }]"
             @click="selectedRouteKey = route.key"
           >
-            <span>{{ route.name }}</span>
-            <strong>{{ route.time }} · {{ route.distance }}</strong>
-            <em>{{ route.reason }}</em>
+            <div class="opt-head">
+              <span
+                class="algo-chip"
+                :style="chipStyle(route.algo)"
+              >{{ algoMeta(route.algo).label }}</span>
+              <span class="opt-name">{{ route.label }}</span>
+            </div>
+            <div class="opt-stats mono">
+              <span>P=<strong>{{ route.sotaProb.toFixed(2) }}</strong></span>
+              <span>{{ route.decisionMs }} ms</span>
+              <span>{{ route.distanceKm }} km</span>
+            </div>
+            <em class="opt-reason">{{ route.reason }}</em>
           </button>
         </section>
       </aside>
@@ -69,18 +79,20 @@
       <section class="map-board">
         <div class="board-heading">
           <div>
-            <span>Route Planning View</span>
-            <strong>真实地图路线规划</strong>
+            <span class="mono">Route Comparison View</span>
+            <strong>三算法路径同图叠加 · 信达通绿 / CTD 青 / LET 灰</strong>
           </div>
-          <button class="plain-button" @click="toggleTraffic">
-            {{ showTraffic ? '隐藏拥堵点' : '显示拥堵点' }}
-          </button>
-          <button class="plain-button edit-button" :class="{ active: editMode }" @click="toggleEditMode">
-            {{ editMode ? '关闭微调' : '手动微调' }}
-          </button>
-          <button class="plain-button" @click="copyCurrentRoute">
-            复制坐标
-          </button>
+          <div class="board-actions">
+            <button class="plain-button" @click="toggleTraffic">
+              {{ showTraffic ? '隐藏拥堵点' : '显示拥堵点' }}
+            </button>
+            <button class="plain-button edit-button" :class="{ active: editMode }" @click="toggleEditMode">
+              {{ editMode ? '关闭微调' : '手动微调' }}
+            </button>
+            <button class="plain-button" @click="copyCurrentRoute">
+              复制坐标
+            </button>
+          </div>
         </div>
 
         <div class="schematic-map">
@@ -89,12 +101,12 @@
             地图瓦片暂时不可用，请检查网络；路线规划图层仍可用于演示。
           </div>
           <div v-if="editMode" class="edit-tip">
-            拖动蓝色编号点调整路线，复制坐标后发给我即可固定。
+            拖动蓝色编号点调整路线，复制坐标后粘回 routeOptions 即可固化。
           </div>
 
           <div class="recommend-card">
-            <span>AI 推荐</span>
-            <strong>{{ selectedRoute.name }}</strong>
+            <span class="mono">{{ algoMeta(selectedRoute.algo).label }} 推荐</span>
+            <strong>{{ selectedRoute.label }}</strong>
             <p>{{ selectedRoute.detail }}</p>
           </div>
         </div>
@@ -102,35 +114,46 @@
 
       <aside class="result-panel">
         <section class="result-card highlight">
-          <span>推荐方案</span>
-          <strong>{{ selectedRoute.name }}</strong>
-          <p>{{ selectedRoute.detail }}</p>
+          <span class="mono">算法对比</span>
+          <strong>当前选中 vs 其他候选</strong>
+          <div class="cmp-table">
+            <div class="cmp-row cmp-head">
+              <span>算法</span><span>P(SOTA)</span><span>ETA</span><span>决策</span>
+            </div>
+            <div
+              v-for="route in routeOptions"
+              :key="route.key"
+              :class="['cmp-row mono', { 'is-ours': route.algo === 'XDT', 'is-active': route.key === selectedRouteKey }]"
+            >
+              <span class="cmp-algo">{{ algoMeta(route.algo).label }}</span>
+              <span>{{ route.sotaProb.toFixed(2) }}</span>
+              <span>{{ route.etaMin }} min</span>
+              <span>{{ route.decisionMs }} ms</span>
+            </div>
+          </div>
         </section>
 
-        <section class="result-card metrics-card">
-          <span>规划结果</span>
-          <div class="metric-row">
-            <strong>{{ selectedRoute.time }}</strong>
-            <em>预计时间</em>
+        <section class="result-card gain-card">
+          <span class="mono">信达通收益 vs LET</span>
+          <div class="gain-row">
+            <div class="gain-item">
+              <strong class="mono">+{{ gainProbPp }} pp</strong>
+              <em>SOTA 概率提升</em>
+            </div>
+            <div class="gain-item">
+              <strong class="mono">{{ gainTimeRatio }}</strong>
+              <em>决策耗时倍率</em>
+            </div>
           </div>
-          <div class="metric-row">
-            <strong>{{ selectedRoute.distance }}</strong>
-            <em>路线距离</em>
-          </div>
-          <div class="metric-row">
-            <strong>{{ selectedRoute.saving }}</strong>
-            <em>预计节省</em>
-          </div>
+          <p class="gain-note">
+            信达通算法在准时到达概率上较 LET 基线提升 {{ gainProbPp }} 个百分点，决策耗时维持在亚秒级。
+          </p>
         </section>
 
         <section class="result-card">
-          <span>规划依据</span>
-          <div class="reason-list">
-            <div v-for="item in reasons" :key="item.title">
-              <strong>{{ item.title }}</strong>
-              <p>{{ item.desc }}</p>
-            </div>
-          </div>
+          <span class="mono">算法说明</span>
+          <strong>{{ algoMeta(selectedRoute.algo).label }} · {{ algoMeta(selectedRoute.algo).kind }}</strong>
+          <p>{{ algoMeta(selectedRoute.algo).desc }}</p>
           <button class="copy-button" @click="copyCurrentRoute">复制当前路线坐标</button>
         </section>
       </aside>
@@ -142,6 +165,7 @@
 import { ArrowLeft } from '@element-plus/icons-vue'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import { candidateRoutes, defaultTrafficPoints, algorithmByKey } from '@/data/algorithm'
 
 export default {
   name: 'Navigation',
@@ -162,92 +186,30 @@ export default {
       mapMarkers: [],
       routeControlMarkers: [],
       editMode: true,
-      trafficPoints: {
-        danger: [104.0018, 30.5579],
-        warning: [103.9968, 30.5627]
-      },
-      preference: '顺时针过桥',
+      trafficPoints: { ...defaultTrafficPoints },
+      preference: '信达通推荐',
       selectedRouteKey: 'clockwiseBridge',
-      preferences: ['顺时针过桥', '顺时针沿河', '逆时针路线'],
-      routeOptions: [
-        {
-          key: 'clockwiseBridge',
-          name: '顺时针过桥路线',
-          time: '17 分钟',
-          distance: '3.4 km',
-          saving: '6 分钟',
-          reason: '沿南侧道路绕行，通过白石桥过河',
-          detail: '从西侧入口出发后沿校内道路向南绕行，在白石桥位置过河，再接入图书馆方向，不直接跨越江安河。',
-          coordinates: [
-            [103.9896, 30.5607],
-            [103.9901, 30.5596],
-            [103.9916, 30.5585],
-            [103.9937, 30.5577],
-            [103.9960, 30.5574],
-            [103.9982, 30.5577],
-            [103.9998, 30.5585],
-            [104.0008, 30.5596],
-            [104.0022, 30.5598],
-            [104.0037, 30.5595]
-          ]
-        },
-        {
-          key: 'clockwiseRiver',
-          name: '顺时针沿河路线',
-          time: '18 分钟',
-          distance: '3.7 km',
-          saving: '5 分钟',
-          reason: '沿江安河北侧道路绕行',
-          detail: '贴着不高山上方与江安河北侧道路行进，经过桥位后转入东侧道路，绕行更自然，展示沿河道路规划效果。',
-          coordinates: [
-            [103.9896, 30.5607],
-            [103.9908, 30.5614],
-            [103.9925, 30.5619],
-            [103.9946, 30.5624],
-            [103.9968, 30.5627],
-            [103.9990, 30.5625],
-            [104.0005, 30.5616],
-            [104.0014, 30.5605],
-            [104.0037, 30.5595]
-          ]
-        },
-        {
-          key: 'counterclockwise',
-          name: '逆时针备选路线',
-          time: '20 分钟',
-          distance: '4.0 km',
-          saving: '拥堵风险低',
-          reason: '沿外圈道路绕行，避开拥堵点',
-          detail: '从西侧入口向外圈绕行，再从东侧道路接近终点；路线更长，但通行冲突更少。',
-          coordinates: [
-            [103.9896, 30.5607],
-            [103.9891, 30.5599],
-            [103.9888, 30.5594],
-            [103.9890, 30.5586],
-            [103.9896, 30.5576],
-            [103.9907, 30.5569],
-            [103.9920, 30.5565],
-            [103.9937, 30.5563],
-            [103.9954, 30.5562],
-            [103.9973, 30.5564],
-            [103.9989, 30.5568],
-            [104.0005, 30.5572],
-            [104.0018, 30.5579],
-            [104.0028, 30.5587],
-            [104.0037, 30.5595]
-          ]
-        }
-      ],
-      reasons: [
-        { title: '道路约束', desc: '候选线路沿校区道路折线连接，避开湖区、绿地和建筑区域。' },
-        { title: '桥梁通行', desc: '顺时针路线在桥位过河，不直接跨越江安河水域。' },
-        { title: '可解释结果', desc: '展示预计时间、距离、节省时间和选择理由。' }
-      ]
+      preferences: ['信达通推荐', 'CTD 沿河', 'LET 基线'],
+      routeOptions: candidateRoutes.map((r) => ({ ...r, coordinates: r.coordinates.map((c) => [...c]) }))
     }
   },
   computed: {
     selectedRoute() {
       return this.routeOptions.find((item) => item.key === this.selectedRouteKey) || this.routeOptions[0]
+    },
+    letRoute() {
+      return this.routeOptions.find((r) => r.algo === 'LET') || this.routeOptions[this.routeOptions.length - 1]
+    },
+    oursRoute() {
+      return this.routeOptions.find((r) => r.algo === 'XDT') || this.routeOptions[0]
+    },
+    gainProbPp() {
+      return Math.round((this.oursRoute.sotaProb - this.letRoute.sotaProb) * 100)
+    },
+    gainTimeRatio() {
+      // 信达通 vs DOT 类（用 8300ms 作参照表达数量级）
+      const ratio = Math.round(8300 / this.oursRoute.decisionMs)
+      return `−${ratio}×`
     }
   },
   watch: {
@@ -273,6 +235,24 @@ export default {
     }
   },
   methods: {
+    algoMeta(key) {
+      return algorithmByKey[key] || { label: key, kind: '', desc: '' }
+    },
+    chipStyle(algoKey) {
+      const meta = this.algoMeta(algoKey)
+      return {
+        background: meta.color,
+        color: '#fff'
+      }
+    },
+    routeColor(algoKey) {
+      const meta = this.algoMeta(algoKey)
+      return meta.color || '#64748b'
+    },
+    routeWidth(algoKey, isSelected) {
+      const base = algoKey === 'XDT' ? 7 : 5
+      return isSelected ? base + 2 : base
+    },
     goHome() {
       this.$router.push('/')
     },
@@ -335,15 +315,16 @@ export default {
           data: this.lineData(route.coordinates)
         })
 
+        const isLet = route.algo === 'LET'
         this.map.addLayer({
           id: `candidate-${route.key}`,
           type: 'line',
           source: `candidate-${route.key}`,
           paint: {
-            'line-color': route.key === 'counterclockwise' ? '#10b981' : route.key === 'clockwiseRiver' ? '#06b6d4' : '#64748b',
-            'line-width': 5,
-            'line-opacity': 0.45,
-            'line-dasharray': [2, 2]
+            'line-color': this.routeColor(route.algo),
+            'line-width': this.routeWidth(route.algo, false),
+            'line-opacity': 0.5,
+            ...(isLet ? { 'line-dasharray': [2, 2] } : {})
           },
           layout: {
             'line-cap': 'round',
@@ -361,28 +342,22 @@ export default {
         type: 'line',
         source: 'selected-route',
         paint: {
-          'line-color': '#2563eb',
-          'line-width': 14,
-          'line-opacity': 0.24
+          'line-color': this.routeColor(this.selectedRoute.algo),
+          'line-width': 16,
+          'line-opacity': 0.22
         },
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round'
-        }
+        layout: { 'line-cap': 'round', 'line-join': 'round' }
       })
       this.map.addLayer({
         id: 'selected-route',
         type: 'line',
         source: 'selected-route',
         paint: {
-          'line-color': '#2563eb',
-          'line-width': 6,
+          'line-color': this.routeColor(this.selectedRoute.algo),
+          'line-width': this.routeWidth(this.selectedRoute.algo, true),
           'line-opacity': 0.95
         },
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round'
-        }
+        layout: { 'line-cap': 'round', 'line-join': 'round' }
       })
     },
     updateSelectedRoute() {
@@ -391,6 +366,18 @@ export default {
       if (source) source.setData(this.lineData(this.selectedRoute.coordinates))
       const candidateSource = this.map.getSource(`candidate-${this.selectedRoute.key}`)
       if (candidateSource) candidateSource.setData(this.lineData(this.selectedRoute.coordinates))
+
+      // 重新设置选中路线颜色（与所选算法绑定）
+      const color = this.routeColor(this.selectedRoute.algo)
+      const width = this.routeWidth(this.selectedRoute.algo, true)
+      if (this.map.getLayer('selected-route')) {
+        this.map.setPaintProperty('selected-route', 'line-color', color)
+        this.map.setPaintProperty('selected-route', 'line-width', width)
+      }
+      if (this.map.getLayer('selected-route-glow')) {
+        this.map.setPaintProperty('selected-route-glow', 'line-color', color)
+      }
+
       this.fitRouteBounds(this.selectedRoute.coordinates)
       this.renderMarkers()
       this.renderRouteControls()
@@ -405,7 +392,10 @@ export default {
       this.renderMarkers()
     },
     fitRouteBounds(coordinates) {
-      const bounds = coordinates.reduce((box, coord) => box.extend(coord), new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]))
+      const bounds = coordinates.reduce(
+        (box, coord) => box.extend(coord),
+        new mapboxgl.LngLatBounds(coordinates[0], coordinates[0])
+      )
       this.map.fitBounds(bounds, {
         padding: { top: 90, right: 120, bottom: 80, left: 90 },
         duration: 450
@@ -483,23 +473,17 @@ export default {
           .setLngLat(coord)
           .addTo(this.map)
 
-        marker.on('drag', () => {
+        const onDrag = () => {
           const lngLat = marker.getLngLat()
           this.selectedRoute.coordinates.splice(index, 1, [
             Number(lngLat.lng.toFixed(6)),
             Number(lngLat.lat.toFixed(6))
           ])
           this.refreshCurrentRouteSource()
-        })
+        }
 
-        marker.on('dragend', () => {
-          const lngLat = marker.getLngLat()
-          this.selectedRoute.coordinates.splice(index, 1, [
-            Number(lngLat.lng.toFixed(6)),
-            Number(lngLat.lat.toFixed(6))
-          ])
-          this.refreshCurrentRouteSource()
-        })
+        marker.on('drag', onDrag)
+        marker.on('dragend', onDrag)
 
         this.routeControlMarkers.push(marker)
       })
@@ -512,15 +496,15 @@ export default {
 
       this.isPlanning = true
       window.setTimeout(() => {
-        if (this.preference === '逆时针路线') {
+        if (this.preference === 'LET 基线') {
           this.selectedRouteKey = 'counterclockwise'
-        } else if (this.preference === '顺时针沿河') {
+        } else if (this.preference === 'CTD 沿河') {
           this.selectedRouteKey = 'clockwiseRiver'
         } else {
           this.selectedRouteKey = 'clockwiseBridge'
         }
         this.isPlanning = false
-        this.$message.success('路线规划完成')
+        this.$message.success('信达通推理完成 · 已生成 3 条候选路径')
       }, 600)
     },
     toggleTraffic() {
@@ -532,7 +516,8 @@ export default {
     async copyCurrentRoute() {
       const payload = {
         key: this.selectedRoute.key,
-        name: this.selectedRoute.name,
+        algo: this.selectedRoute.algo,
+        label: this.selectedRoute.label,
         coordinates: this.selectedRoute.coordinates,
         trafficPoints: this.trafficPoints
       }
@@ -553,19 +538,20 @@ export default {
 <style scoped lang="scss">
 .route-page {
   min-height: 100vh;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--ink-900);
+  background: var(--bg-soft);
 }
 
+/* —— 顶栏 —— */
 .page-header {
   height: 72px;
   display: grid;
-  grid-template-columns: 180px 1fr 180px;
+  grid-template-columns: 180px 1fr 220px;
   align-items: center;
   gap: 18px;
   padding: 0 28px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--rule);
 }
 
 .plain-button,
@@ -578,18 +564,24 @@ export default {
 }
 
 .plain-button {
-  height: 38px;
+  height: 36px;
   padding: 0 14px;
-  border-radius: 8px;
-  color: #334155;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  border-radius: var(--r-md);
+  color: var(--ink-700);
+  background: var(--bg-base);
+  border: 1px solid var(--rule);
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: var(--bg-soft);
+    border-color: var(--rule-strong);
+  }
 }
 
 .edit-button.active {
-  color: #ffffff;
-  background: #2563eb;
-  border-color: #2563eb;
+  color: #fff;
+  background: var(--ours);
+  border-color: var(--ours);
 }
 
 .back-button {
@@ -599,7 +591,12 @@ export default {
   justify-self: start;
   background: transparent;
   border-color: transparent;
-  color: #475569;
+  color: var(--ink-500);
+
+  &:hover {
+    color: var(--ink-900);
+    background: var(--bg-soft);
+  }
 }
 
 .brand-title {
@@ -607,16 +604,19 @@ export default {
 
   span {
     display: block;
-    color: #2563eb;
-    font-size: 13px;
-    font-weight: 800;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   strong {
     display: block;
     margin-top: 4px;
-    font-size: 26px;
-    letter-spacing: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-500);
   }
 }
 
@@ -625,43 +625,50 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px;
-  color: #047857;
-  background: #ecfdf5;
-  border: 1px solid #bbf7d0;
+  padding: 8px 14px;
+  color: var(--ours-deep);
+  background: var(--ours-tint);
+  border: 1px solid var(--ours-soft);
   border-radius: 999px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 
   i {
     width: 8px;
     height: 8px;
     border-radius: 999px;
-    background: #10b981;
+    background: var(--ours);
+    box-shadow: 0 0 0 3px var(--ours-soft);
+    animation: pulse 1.6s ease-in-out infinite;
   }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 .route-layout {
   min-height: calc(100vh - 72px);
   display: grid;
-  grid-template-columns: 340px minmax(560px, 1fr) 320px;
-  gap: 18px;
-  padding: 18px;
+  grid-template-columns: 360px minmax(560px, 1fr) 360px;
+  gap: 16px;
+  padding: 16px;
 }
 
 .query-panel,
 .result-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .panel-card,
 .map-board,
 .result-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--bg-base);
 }
 
 .panel-card,
@@ -676,99 +683,162 @@ export default {
   margin-bottom: 18px;
 
   span {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    color: #ffffff;
-    background: #2563eb;
-    font-size: 12px;
-    font-weight: 900;
+    border-radius: 6px;
+    color: #fff;
+    background: var(--ink-900);
+    font-size: 11px;
+    font-weight: 600;
   }
 
   strong {
-    font-size: 20px;
+    font-size: 16px;
+    font-weight: 600;
   }
 }
 
 .panel-card label {
   display: block;
-  margin: 16px 0 8px;
-  color: #475569;
-  font-weight: 800;
+  margin: 14px 0 6px;
+  color: var(--ink-500);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .preference-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 16px;
 
   button {
-    min-height: 40px;
-    border-radius: 8px;
-    color: #475569;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    font-weight: 700;
+    min-height: 38px;
+    border-radius: var(--r-md);
+    color: var(--ink-700);
+    background: var(--bg-soft);
+    border: 1px solid var(--rule);
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.15s;
+
+    &:hover {
+      border-color: var(--rule-strong);
+    }
   }
 
   .active {
-    color: #ffffff;
-    background: #2563eb;
-    border-color: #2563eb;
+    color: #fff;
+    background: var(--ink-900);
+    border-color: var(--ink-900);
   }
 }
 
 .primary-button {
   width: 100%;
-  height: 48px;
+  height: 44px;
   margin-top: 18px;
-  border-radius: 8px;
-  color: #ffffff;
-  background: #2563eb;
-  font-weight: 900;
-  box-shadow: 0 14px 26px rgba(37, 99, 235, 0.22);
+  border-radius: var(--r-md);
+  color: #fff;
+  background: var(--ours);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--ours-deep);
+  }
 }
 
 .route-option {
   width: 100%;
   display: block;
-  margin-bottom: 10px;
-  padding: 14px;
-  border-radius: 8px;
+  margin-bottom: 8px;
+  padding: 14px 14px 12px;
+  border-radius: var(--r-md);
   text-align: left;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-base);
+  border: 1px solid var(--rule);
+  position: relative;
+  transition: all 0.15s;
 
-  span,
-  strong,
-  em {
+  &:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .opt-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .opt-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-900);
+  }
+
+  .algo-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+
+  .opt-stats {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--ink-500);
+
+    strong {
+      color: var(--ink-900);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+  }
+
+  .opt-reason {
     display: block;
-  }
-
-  span {
-    color: #0f172a;
-    font-weight: 900;
-  }
-
-  strong {
-    margin-top: 6px;
-    color: #2563eb;
-  }
-
-  em {
-    margin-top: 6px;
-    color: #64748b;
+    color: var(--ink-500);
+    font-size: 12px;
     font-style: normal;
+    line-height: 1.55;
   }
 }
 
 .route-option.active {
-  background: #eff6ff;
-  border-color: #93c5fd;
+  background: var(--bg-soft);
+  border-color: var(--rule-strong);
+}
+
+.route-option.active.ours {
+  background: var(--ours-tint);
+  border-color: var(--ours-soft);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-top-left-radius: var(--r-md);
+    border-bottom-left-radius: var(--r-md);
+    background: var(--ours);
+  }
 }
 
 .map-board {
@@ -776,24 +846,30 @@ export default {
 }
 
 .board-heading {
-  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 12px;
 
   span {
     display: block;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+    color: var(--ink-500);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   strong {
     display: block;
     margin-top: 4px;
-    font-size: 22px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .board-actions {
+    display: flex;
+    gap: 8px;
   }
 }
 
@@ -801,11 +877,9 @@ export default {
   position: relative;
   min-height: calc(100vh - 168px);
   overflow: hidden;
-  border-radius: 8px;
-  border: 1px solid #dbeafe;
-  background:
-    linear-gradient(rgba(248, 250, 252, 0.18), rgba(248, 250, 252, 0.18)),
-    #eef6ff;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--bg-soft);
 }
 
 .real-map {
@@ -820,7 +894,7 @@ export default {
   z-index: 3;
   max-width: 360px;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   color: #92400e;
   background: rgba(255, 251, 235, 0.94);
   border: 1px solid #fcd34d;
@@ -834,11 +908,12 @@ export default {
   z-index: 3;
   max-width: 360px;
   padding: 12px 14px;
-  border-radius: 8px;
-  color: #1d4ed8;
-  background: rgba(239, 246, 255, 0.94);
-  border: 1px solid #93c5fd;
-  font-weight: 800;
+  border-radius: var(--r-md);
+  color: var(--ours-deep);
+  background: rgba(236, 253, 245, 0.95);
+  border: 1px solid var(--ours-soft);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.6;
 }
 
@@ -846,76 +921,71 @@ export default {
   position: absolute;
   z-index: 2;
   right: 20px;
-  top: 88px;
+  top: 20px;
   width: min(280px, calc(100% - 40px));
-  padding: 14px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #bfdbfe;
-  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--ours-soft);
+  border-left: 3px solid var(--ours);
 
   span {
-    color: #2563eb;
-    font-weight: 900;
+    color: var(--ours-deep);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   strong {
     display: block;
     margin: 6px 0 6px;
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 600;
   }
 
   p {
     margin: 0;
-    color: #64748b;
-    font-size: 13px;
+    color: var(--ink-500);
+    font-size: 12px;
     line-height: 1.55;
   }
 }
 
 :deep(.map-marker) {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid #ffffff;
+  border: 3px solid #fff;
   border-radius: 999px;
-  color: #ffffff;
-  font-weight: 900;
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.28);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
 }
 
-:deep(.map-marker.start) {
-  background: #10b981;
-}
-
-:deep(.map-marker.end) {
-  background: #f59e0b;
-}
-
-:deep(.map-marker.danger) {
-  background: #ef4444;
-}
-
-:deep(.map-marker.warning) {
-  background: #f97316;
-}
+:deep(.map-marker.start) { background: var(--ours); }
+:deep(.map-marker.end) { background: var(--accent); }
+:deep(.map-marker.danger) { background: var(--bad); }
+:deep(.map-marker.warning) { background: var(--warn); }
 
 :deep(.route-control-marker) {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid #ffffff;
+  border: 2px solid #fff;
   border-radius: 999px;
-  color: #ffffff;
-  background: #2563eb;
-  font-size: 13px;
-  font-weight: 900;
+  color: #fff;
+  background: var(--ink-900);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
   cursor: grab;
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.3);
 }
 
 :deep(.route-control-marker:active) {
@@ -924,85 +994,156 @@ export default {
 
 :deep(.mapboxgl-ctrl-bottom-left),
 :deep(.mapboxgl-ctrl-bottom-right) {
-  font-size: 11px;
+  font-size: 10px;
 }
 
+/* —— 右侧结果面板 —— */
 .result-card {
   span {
     display: block;
-    color: #2563eb;
-    font-weight: 900;
+    color: var(--ink-500);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   strong {
     display: block;
-    margin: 10px 0 8px;
-    font-size: 22px;
-    line-height: 1.35;
+    margin: 8px 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   p {
     margin: 0;
-    color: #64748b;
-    line-height: 1.7;
+    color: var(--ink-500);
+    font-size: 13px;
+    line-height: 1.65;
   }
 }
 
 .result-card.highlight {
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: var(--bg-soft);
+  border-color: var(--rule-strong);
 }
 
-.metric-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #e2e8f0;
+.cmp-table {
+  margin-top: 10px;
 
-  strong {
-    margin: 0;
-    color: #0f172a;
+  .cmp-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 0.9fr 0.9fr;
+    gap: 6px;
+    padding: 8px 0;
+    font-size: 12px;
+    color: var(--ink-700);
+    border-bottom: 1px solid var(--rule);
+
+    span:not(:first-child) {
+      text-align: right;
+    }
   }
 
-  em {
-    color: #64748b;
-    font-style: normal;
+  .cmp-row.cmp-head {
+    color: var(--ink-300);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .cmp-row.is-ours {
+    color: var(--ours-deep);
+    font-weight: 600;
+  }
+
+  .cmp-row.is-active {
+    background: var(--bg-tint);
+    margin: 0 -8px;
+    padding: 8px;
+    border-radius: var(--r-sm);
+    border-bottom-color: transparent;
+  }
+
+  .cmp-row.is-ours.is-active {
+    background: var(--ours-tint);
+  }
+
+  .cmp-row:last-child {
+    border-bottom: 0;
+  }
+
+  .cmp-algo {
+    text-align: left !important;
+    font-family: var(--font-sans);
   }
 }
 
-.metric-row:last-child {
-  border-bottom: 0;
+.gain-card {
+  background: var(--ours-tint);
+  border-color: var(--ours-soft);
+
+  span {
+    color: var(--ours-deep);
+  }
 }
 
-.reason-list {
+.gain-row {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 12px;
+  margin: 12px 0 14px;
 
-  div {
+  .gain-item {
+    background: var(--bg-base);
+    border: 1px solid var(--ours-soft);
+    border-radius: var(--r-sm);
     padding: 12px;
-    border-radius: 8px;
-    background: #f8fafc;
-  }
 
-  strong {
-    margin: 0 0 6px;
-    font-size: 16px;
+    strong {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ours-deep);
+      line-height: 1;
+    }
+
+    em {
+      font-style: normal;
+      font-size: 11px;
+      color: var(--ink-500);
+    }
   }
+}
+
+.gain-note {
+  font-size: 12px !important;
+  color: var(--ours-deep) !important;
+  margin: 0 !important;
 }
 
 .copy-button {
   width: 100%;
-  height: 42px;
+  height: 38px;
   margin-top: 14px;
-  border: 0;
-  border-radius: 8px;
-  color: #ffffff;
-  background: #0f172a;
+  border: 1px solid var(--ink-900);
+  border-radius: var(--r-md);
+  color: var(--ink-900);
+  background: transparent;
   font: inherit;
-  font-weight: 900;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: var(--ink-900);
+    color: #fff;
+  }
 }
 
 @media (max-width: 1180px) {

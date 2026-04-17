@@ -1,120 +1,159 @@
-// 全局样式文件
+// 信达通 · 亮色科研主题 · Design Tokens
 :root {
-  --primary-color: #409EFF;
-  --success-color: #67C23A;
-  --warning-color: #E6A23C;
-  --danger-color: #F56C6C;
-  --info-color: #909399;
-  
-  --text-primary: #303133;
-  --text-regular: #606266;
-  --text-secondary: #909399;
-  --text-placeholder: #C0C4CC;
-  
-  --border-base: #DCDFE6;
-  --border-light: #E4E7ED;
-  --border-lighter: #EBEEF5;
-  --border-extra-light: #F2F6FC;
-  
-  --background-base: #F5F7FA;
-  --background-light: #FAFAFA;
+  // —— 中性底 ——
+  --bg-base: #ffffff;
+  --bg-soft: #f8fafc;
+  --bg-tint: #f1f5f9;
+  --rule: #e2e8f0;
+  --rule-strong: #cbd5e1;
+
+  // —— 文字 ——
+  --ink-900: #0f172a;
+  --ink-700: #334155;
+  --ink-500: #64748b;
+  --ink-300: #94a3b8;
+
+  // —— 信达通算法专属色（赢家色） ——
+  --ours: #10b981;
+  --ours-soft: #d1fae5;
+  --ours-tint: #ecfdf5;
+  --ours-deep: #047857;
+
+  // —— 结构性强调 ——
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+
+  // —— 对照算法配色 ——
+  --alg-let: #64748b;
+  --alg-dot: #f59e0b;
+  --alg-osmip: #8b5cf6;
+  --alg-pql: #ec4899;
+  --alg-ctd: #06b6d4;
+  --alg-fma: #ef4444;
+  --alg-gp3: #94a3b8;
+
+  // —— 状态 ——
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+
+  // —— 字体 ——
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  // —— 排版尺度 ——
+  --t-hero: clamp(40px, 5.4vw, 72px);
+  --t-h2:   clamp(28px, 2.8vw, 40px);
+  --t-h3:   20px;
+  --t-body: 15px;
+  --t-cap:  12px;
+  --t-stat: 64px;
+
+  // —— 形 ——
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px var(--rule);
+
+  // —— 兼容旧变量名（避免破坏未改造的地方） ——
+  --primary-color: var(--accent);
+  --success-color: var(--ours);
+  --warning-color: var(--warn);
+  --danger-color: var(--bad);
+  --info-color: var(--ink-500);
+  --text-primary: var(--ink-900);
+  --text-regular: var(--ink-700);
+  --text-secondary: var(--ink-500);
+  --text-placeholder: var(--ink-300);
+  --border-base: var(--rule-strong);
+  --border-light: var(--rule);
+  --border-lighter: var(--bg-tint);
+  --border-extra-light: var(--bg-soft);
+  --background-base: var(--bg-tint);
+  --background-light: var(--bg-base);
+
+  // —— Element Plus 同步覆盖 ——
+  --el-color-primary: var(--accent);
+  --el-color-primary-light-3: #60a5fa;
+  --el-color-primary-light-5: #93c5fd;
+  --el-color-primary-light-7: #bfdbfe;
+  --el-color-primary-light-9: var(--accent-soft);
+  --el-color-success: var(--ours);
+  --el-color-success-light-9: var(--ours-tint);
+  --el-color-warning: var(--warn);
+  --el-color-danger:  var(--bad);
+  --el-border-radius-base: 8px;
+  --el-font-family: var(--font-sans);
+  --el-bg-color: var(--bg-base);
+  --el-bg-color-page: var(--bg-soft);
+  --el-text-color-primary: var(--ink-900);
+  --el-text-color-regular: var(--ink-700);
+  --el-text-color-secondary: var(--ink-500);
+  --el-border-color: var(--rule);
+  --el-border-color-light: var(--rule);
+  --el-border-color-lighter: var(--bg-tint);
+  --el-fill-color-blank: var(--bg-base);
+  --el-table-row-hover-bg-color: var(--bg-soft);
+  --el-table-border-color: var(--rule);
+  --el-table-header-bg-color: var(--bg-soft);
 }
 
-// 重置样式
+// 重置
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-primary);
-  background-color: var(--background-light);
+html, body {
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink-900);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-// 通用工具类
-.flex {
-  display: flex;
+// 等宽数字工具类
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+// 通用工具类（保留向后兼容）
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-column { display: flex; flex-direction: column; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
 
-.flex-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.p-16 { padding: 16px; }
+.p-20 { padding: 20px; }
 
-.flex-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.text-center {
-  text-align: center;
-}
-
-.text-right {
-  text-align: right;
-}
-
-.mb-16 {
-  margin-bottom: 16px;
-}
-
-.mb-20 {
-  margin-bottom: 20px;
-}
-
-.mt-16 {
-  margin-top: 16px;
-}
-
-.mt-20 {
-  margin-top: 20px;
-}
-
-.p-16 {
-  padding: 16px;
-}
-
-.p-20 {
-  padding: 20px;
-}
-
-// 卡片样式
 .card {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background: var(--bg-base);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
   padding: 20px;
   margin-bottom: 20px;
 }
 
-// 页面容器
 .page-container {
   padding: 20px;
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
-// 响应式设计
 @media (max-width: 768px) {
-  .page-container {
-    padding: 16px;
-  }
-  
-  .card {
-    padding: 16px;
-    margin-bottom: 16px;
-  }
+  .page-container { padding: 16px; }
+  .card { padding: 16px; margin-bottom: 16px; }
 }
 
 // 动画
@@ -128,7 +167,7 @@ body {
   opacity: 0;
 }
 
-// 地图容器样式
+// 地图容器
 .map-container {
   height: 100%;
   width: 100%;
@@ -140,57 +179,50 @@ body {
   top: 20px;
   right: 20px;
   z-index: 1000;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  background: var(--bg-base);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
   padding: 16px;
   min-width: 300px;
 }
 
-// 导航面板样式
 .navigation-panel {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  background: var(--bg-base);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
   padding: 20px;
   margin-bottom: 20px;
 }
 
-// 统计卡片样式
 .stat-card {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  background: var(--bg-base);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
   padding: 24px;
-  text-align: center;
-  transition: transform 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-2px);
-  }
-  
+  text-align: left;
+
   .stat-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 32px;
-    font-weight: bold;
-    color: var(--primary-color);
+    font-weight: 600;
+    color: var(--ours-deep);
     margin-bottom: 8px;
   }
-  
+
   .stat-label {
-    font-size: 14px;
-    color: var(--text-secondary);
+    font-size: 12px;
+    color: var(--ink-500);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
-  
+
   .stat-trend {
+    font-family: var(--font-mono);
     font-size: 12px;
     margin-top: 8px;
-    
-    &.up {
-      color: var(--success-color);
-    }
-    
-    &.down {
-      color: var(--danger-color);
-    }
+
+    &.up { color: var(--ok); }
+    &.down { color: var(--bad); }
   }
 }
