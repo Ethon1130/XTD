@@ -568,13 +568,13 @@ export default {
   padding: 0 14px;
   border-radius: var(--r-md);
   color: var(--ink-700);
-  background: var(--bg-base);
+  background: var(--bg-card);
   border: 1px solid var(--rule);
   transition: background 0.15s, border-color 0.15s;
 
   &:hover {
     background: var(--bg-soft);
-    border-color: var(--rule-strong);
+    border-color: var(--rule-warm);
   }
 }
 
@@ -604,19 +604,22 @@ export default {
 
   span {
     display: block;
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink-900);
+    letter-spacing: -0.01em;
   }
 
   strong {
     display: block;
     margin-top: 4px;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 500;
-    color: var(--ink-500);
+    color: var(--ink-300);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 }
 
@@ -668,7 +671,8 @@ export default {
 .result-card {
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
-  background: var(--bg-base);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
 }
 
 .panel-card,
@@ -762,13 +766,13 @@ export default {
   padding: 14px 14px 12px;
   border-radius: var(--r-md);
   text-align: left;
-  background: var(--bg-base);
+  background: var(--bg-card);
   border: 1px solid var(--rule);
   position: relative;
   transition: all 0.15s;
 
   &:hover {
-    border-color: var(--rule-strong);
+    border-color: var(--rule-warm);
   }
 
   .opt-head {

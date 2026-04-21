@@ -331,21 +331,21 @@ export default {
           type: 'value',
           min: 0,
           max: 1,
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
-          axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono', fontSize: 11, formatter: (v) => v.toFixed(1) },
-          splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
+          axisLabel: { color: '#78716C', fontFamily: 'JetBrains Mono', fontSize: 11, formatter: (v) => v.toFixed(1) },
+          splitLine: { lineStyle: { color: '#E8E2D9', type: 'dashed' } }
         },
         yAxis: {
           type: 'category',
           data: sorted.map((d) => d.algo === 'XDT' ? '信达通' : d.algo),
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
           axisTick: { show: false },
-          axisLabel: { color: '#0f172a', fontWeight: 600, fontSize: 12 }
+          axisLabel: { color: '#1C1917', fontWeight: 600, fontSize: 12 }
         },
         tooltip: {
           trigger: 'item',
-          backgroundColor: '#0f172a',
-          borderColor: '#0f172a',
+          backgroundColor: '#1C1917',
+          borderColor: '#1C1917',
           textStyle: { color: '#fff' },
           formatter: (p) => `${p.name} · P=${p.value.toFixed(2)}`
         },
@@ -353,12 +353,12 @@ export default {
           type: 'bar',
           data: sorted.map((d) => ({
             value: d.prob,
-            itemStyle: { color: d.algo === 'XDT' ? '#10b981' : '#cbd5e1', borderRadius: [0, 4, 4, 0] }
+            itemStyle: { color: d.algo === 'XDT' ? '#10b981' : '#D4C9BC', borderRadius: [0, 4, 4, 0] }
           })),
           barWidth: 16,
           label: {
             show: true, position: 'right',
-            color: '#0f172a', fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: 600,
+            color: '#1C1917', fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: 600,
             formatter: (p) => p.value.toFixed(2)
           }
         }]
@@ -369,7 +369,7 @@ export default {
         grid: { left: 56, right: 20, top: 40, bottom: 40 },
         legend: {
           top: 8,
-          textStyle: { color: '#64748b', fontSize: 11, fontFamily: 'Inter' },
+          textStyle: { color: '#78716C', fontSize: 11, fontFamily: 'DM Sans' },
           icon: 'circle',
           itemWidth: 8,
           itemHeight: 8,
@@ -378,26 +378,26 @@ export default {
         xAxis: {
           type: 'value',
           name: 'episode × 100',
-          nameTextStyle: { color: '#94a3b8', fontSize: 10, fontFamily: 'JetBrains Mono' },
+          nameTextStyle: { color: '#A8A29E', fontSize: 10, fontFamily: 'JetBrains Mono' },
           nameGap: 20,
           nameLocation: 'middle',
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
-          axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono', fontSize: 10 },
-          splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
+          axisLabel: { color: '#78716C', fontFamily: 'JetBrains Mono', fontSize: 10 },
+          splitLine: { lineStyle: { color: '#E8E2D9', type: 'dashed' } }
         },
         yAxis: {
           type: 'value',
           min: 0,
           max: 1,
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
-          axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono', fontSize: 10, formatter: (v) => v.toFixed(1) },
-          splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
+          axisLabel: { color: '#78716C', fontFamily: 'JetBrains Mono', fontSize: 10, formatter: (v) => v.toFixed(1) },
+          splitLine: { lineStyle: { color: '#E8E2D9', type: 'dashed' } }
         },
         tooltip: {
           trigger: 'axis',
-          backgroundColor: '#0f172a',
-          borderColor: '#0f172a',
-          textStyle: { color: '#fff', fontFamily: 'Inter' }
+          backgroundColor: '#1C1917',
+          borderColor: '#1C1917',
+          textStyle: { color: '#fff', fontFamily: 'DM Sans' }
         },
         series: [
           {
@@ -441,21 +441,21 @@ export default {
           type: 'value',
           min: 0,
           max: 1,
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
-          axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono', fontSize: 11, formatter: (v) => v.toFixed(1) },
-          splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
+          axisLabel: { color: '#78716C', fontFamily: 'JetBrains Mono', fontSize: 11, formatter: (v) => v.toFixed(1) },
+          splitLine: { lineStyle: { color: '#E8E2D9', type: 'dashed' } }
         },
         yAxis: {
           type: 'category',
           data: this.ablation.map((d) => d.variant),
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
           axisTick: { show: false },
-          axisLabel: { color: '#0f172a', fontSize: 12, fontWeight: 500 }
+          axisLabel: { color: '#1C1917', fontSize: 12, fontWeight: 500 }
         },
         tooltip: {
           trigger: 'item',
-          backgroundColor: '#0f172a',
-          borderColor: '#0f172a',
+          backgroundColor: '#1C1917',
+          borderColor: '#1C1917',
           textStyle: { color: '#fff' },
           formatter: (p) => `${p.name} · P=${p.value.toFixed(2)}`
         },
@@ -472,7 +472,7 @@ export default {
           barWidth: 20,
           label: {
             show: true, position: 'right',
-            color: '#0f172a', fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: 600,
+            color: '#1C1917', fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: 600,
             formatter: (p) => p.value.toFixed(2)
           }
         }]
@@ -486,21 +486,21 @@ export default {
           type: 'log',
           min: 1,
           max: 100000,
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
-          axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono', fontSize: 11 },
-          splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
+          axisLabel: { color: '#78716C', fontFamily: 'JetBrains Mono', fontSize: 11 },
+          splitLine: { lineStyle: { color: '#E8E2D9', type: 'dashed' } }
         },
         yAxis: {
           type: 'category',
           data: sorted.map((d) => d.algo === 'XDT' ? '信达通' : d.algo),
-          axisLine: { lineStyle: { color: '#cbd5e1' } },
+          axisLine: { lineStyle: { color: '#D4C9BC' } },
           axisTick: { show: false },
-          axisLabel: { color: '#0f172a', fontWeight: 600, fontSize: 12 }
+          axisLabel: { color: '#1C1917', fontWeight: 600, fontSize: 12 }
         },
         tooltip: {
           trigger: 'item',
-          backgroundColor: '#0f172a',
-          borderColor: '#0f172a',
+          backgroundColor: '#1C1917',
+          borderColor: '#1C1917',
           textStyle: { color: '#fff' },
           formatter: (p) => {
             const ms = p.value
@@ -511,12 +511,12 @@ export default {
           type: 'bar',
           data: sorted.map((d) => ({
             value: d.ms,
-            itemStyle: { color: d.algo === 'XDT' ? '#10b981' : '#cbd5e1', borderRadius: [0, 4, 4, 0] }
+            itemStyle: { color: d.algo === 'XDT' ? '#10b981' : '#D4C9BC', borderRadius: [0, 4, 4, 0] }
           })),
           barWidth: 16,
           label: {
             show: true, position: 'right',
-            color: '#0f172a', fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: 600,
+            color: '#1C1917', fontFamily: 'JetBrains Mono', fontSize: 11, fontWeight: 600,
             formatter: (p) => (p.value >= 1000 ? `${(p.value / 1000).toFixed(1)} s` : `${p.value} ms`)
           }
         }]
@@ -580,15 +580,20 @@ export default {
 
 .header-title {
   strong {
-    font-size: 18px;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   span {
     display: block;
     margin-top: 2px;
     font-size: 11px;
-    color: var(--ink-500);
+    color: var(--ink-300);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
   }
 }
 
@@ -606,7 +611,7 @@ export default {
 
 .sidebar {
   width: 220px;
-  background: var(--bg-base);
+  background: var(--bg-card);
   border-right: 1px solid var(--rule);
   padding: 16px 0;
 }
@@ -678,10 +683,11 @@ export default {
 }
 
 .stat-card {
-  background: var(--bg-base);
+  background: var(--bg-card);
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
   padding: 20px 22px;
+  box-shadow: var(--shadow-card);
 
   .stat-label {
     font-size: 11px;
@@ -759,10 +765,11 @@ export default {
 }
 
 .chart-panel {
-  background: var(--bg-base);
+  background: var(--bg-card);
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
   padding: 20px 22px;
+  box-shadow: var(--shadow-card);
 }
 
 .panel-head {
@@ -802,10 +809,11 @@ export default {
 
 /* —— 场景矩阵表 —— */
 .matrix-panel {
-  background: var(--bg-base);
+  background: var(--bg-card);
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
   padding: 20px 22px;
+  box-shadow: var(--shadow-card);
 }
 
 .matrix-table {
